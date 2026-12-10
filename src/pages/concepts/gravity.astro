@@ -1,0 +1,19 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Gravity from '../../components/concepts/Gravity.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+
+const photos = (await loadPhotos(400)).slice(0, 5).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt }));
+---
+
+<Concept title="Gravity" current="gravity" dock="top" fonts="family=Instrument+Sans:wght@400;500;600;700">
+  <Gravity client:load {photos} projects={PROJECTS} bio={BIO} email={EMAIL} />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    background: #faf9f6;
+  }
+</style>

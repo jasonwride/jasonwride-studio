@@ -1,0 +1,63 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Vending from '../../components/concepts/Vending.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS, SKILLS } from '../../data/about';
+import stats from '../../data/exposure-stats.json';
+
+const portrait = await loadPortrait();
+const portraits = (await loadPhotos(700)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt, exif: p.exif ?? '' }));
+const landscapes = (await loadLandscapes())
+  .filter((l) => ['IMG_0591', 'IMG_2109', 'IMG_2090', 'IMG_0919'].includes(l.id))
+  .map((l) => ({ id: l.id, src: l.thumb, alt: l.alt, place: l.place, exif: l.exif }));
+
+const P = stats.people;
+const topShutter = Object.entries(P.shutters).sort((a, b) => b[1] - a[1])[0][0];
+const facts = [
+  `${P.photos} portraits across ${P.sessions} sessions.`,
+  `The busiest single day: ${P.busiestDay} frames.`,
+  `Median aperture: f/${P.medianAperture}. Background? What background.`,
+  `Most-used shutter speed: ${topShutter}.`,
+  `Fastest shutter so far: ${P.fastestShutter}.`,
+  `Highest ISO used: ${P.maxIso}. It was dark. It was worth it.`,
+  `${P.shootingDays} shooting days, give or take a sunset.`,
+];
+---
+
+<Concept title="Vending Machine" current="vending" dock="top" fonts="family=Rubik+Mono+One&family=Rubik:wght@500;600&family=VT323&family=Archivo+Narrow:wght@400;700">
+  <Vending
+    client:load
+    {portraits}
+    {landscapes}
+    portrait={portrait.src}
+    projects={PROJECTS}
+    bio={BIO}
+    skills={SKILLS}
+    email={EMAIL}
+    {facts}
+  />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    background:
+      linear-gradient(transparent 78%, rgba(0, 0, 0, 0.35) 78%),
+      repeating-linear-gradient(90deg, #d9cfbd 0 79px, #c9bfac 79px 80px),
+      #d9cfbd;
+    background-attachment: fixed;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    height: 22%;
+    background:
+      repeating-conic-gradient(#e9e3d6 0 25%, #bdb4a3 0 50%) 0 0 / 48px 48px;
+    z-index: -1;
+    transform: perspective(400px) rotateX(40deg);
+    transform-origin: bottom;
+  }
+</style>

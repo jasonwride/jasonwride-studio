@@ -1,0 +1,32 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import PhotoSynth from '../../components/concepts/PhotoSynth.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+
+const people = (await loadPhotos(600)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt, exif: p.exif ?? '' }));
+const land = (await loadLandscapes())
+  .filter((l) => ['IMG_0591', 'IMG_2109', 'IMG_2090', 'IMG_0919', 'IMG_2166'].includes(l.id))
+  .map((l) => ({ id: l.id, src: l.thumb, alt: l.alt, exif: `${l.place} · ${l.exif}` }));
+
+// Ten keys, alternating people and places
+const photos = [];
+for (let i = 0; i < 5; i++) {
+  if (people[i]) photos.push(people[i]);
+  if (land[i]) photos.push(land[i]);
+}
+---
+
+<Concept title="Photo Synth" current="synth" dock="top" fonts="family=Michroma&family=Silkscreen&family=IBM+Plex+Sans:wght@400;600">
+  <PhotoSynth client:load {photos} projects={PROJECTS} bio={BIO} email={EMAIL} />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 91, 31, 0.12), transparent 55%),
+      #1a1815;
+  }
+</style>

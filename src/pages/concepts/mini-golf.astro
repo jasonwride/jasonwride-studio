@@ -1,0 +1,24 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import MiniGolf from '../../components/concepts/MiniGolf.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS, SKILLS } from '../../data/about';
+
+const portrait = await loadPortrait();
+const photos = (await loadPhotos(400)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt }));
+---
+
+<Concept title="Mini Golf" current="mini-golf" dock="top" fonts="family=Bowlby+One+SC&family=Kalam:wght@400;700">
+  <MiniGolf client:load {photos} portrait={portrait.src} projects={PROJECTS} bio={BIO} skills={SKILLS} email={EMAIL} />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    color: #f2efe6;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 1.5px) 0 0 / 14px 14px,
+      radial-gradient(ellipse at 50% 0%, #3a3f46, #1b1d21 70%);
+  }
+</style>

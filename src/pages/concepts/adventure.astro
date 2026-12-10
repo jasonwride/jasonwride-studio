@@ -1,0 +1,31 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Adventure from '../../components/concepts/Adventure.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+import { CONCEPTS } from '../../data/concepts';
+
+const portrait = await loadPortrait();
+const portraits = (await loadPhotos(400)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt, exif: p.exif ?? '' }));
+const l = (await loadLandscapes()).find((x) => x.id === 'IMG_0591')!;
+const landscape = { src: l.thumb, alt: l.alt, place: l.place };
+const concepts = CONCEPTS.filter((c) => c.id !== 'adventure').map(({ id, label, thesis }) => ({ id, label, thesis }));
+---
+
+<Concept title="Text Adventure" current="adventure" dock="top" fonts="family=Courier+Prime:wght@400;700">
+  <Adventure client:load {portraits} {landscape} portrait={portrait.src} projects={PROJECTS} bio={BIO} email={EMAIL} {concepts} />
+</Concept>
+
+<style is:global>
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.35), transparent 60%),
+      repeating-linear-gradient(0deg, #6d5a46 0 4px, #66533f 4px 9px),
+      #6d5a46;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Radio from '../../components/concepts/Radio.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+import stats from '../../data/exposure-stats.json';
+
+const portrait = await loadPortrait();
+const portraits = (await loadPhotos(700)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt }));
+const landscapes = (await loadLandscapes())
+  .filter((l) => l.id !== 'IMG_0489-2-hdr')
+  .map((l) => ({ id: l.id, src: l.full, alt: l.alt, place: l.place }));
+
+// The numbers station reads real (aggregate) camera stats, digit by digit.
+const P = stats.people;
+const topShutter = Object.entries(P.shutters).sort((a, b) => b[1] - a[1])[0][0];
+const digits = (s: string | number) =>
+  String(s)
+    .split('')
+    .map((c) => (c === '/' ? 'over' : c === '.' ? 'point' : c))
+    .join(' ');
+const numbers = [
+  { label: 'Frames', value: String(P.photos), spoken: `Frames. ${digits(P.photos)}. ${digits(P.photos)}.` },
+  { label: 'Sessions', value: String(P.sessions), spoken: `Sessions. ${digits(P.sessions)}. ${digits(P.sessions)}.` },
+  { label: 'Median aperture', value: `f/${P.medianAperture}`, spoken: `Aperture. f. ${digits(P.medianAperture)}. Repeat. f. ${digits(P.medianAperture)}.` },
+  { label: 'Favorite shutter', value: topShutter, spoken: `Shutter. ${digits(topShutter)}. ${digits(topShutter)}.` },
+  { label: 'Fastest shutter', value: P.fastestShutter, spoken: `Fastest. ${digits(P.fastestShutter)}.` },
+  { label: 'Highest ISO', value: String(P.maxIso), spoken: `I. S. O. ${digits(P.maxIso)}. End of transmission.` },
+];
+---
+
+<Concept title="Jason FM" current="radio" dock="top" fonts="family=Monoton&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600">
+  <Radio
+    client:load
+    {portraits}
+    {landscapes}
+    portrait={portrait.src}
+    projects={PROJECTS}
+    bio={BIO}
+    email={EMAIL}
+    {numbers}
+  />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(255, 170, 80, 0.08), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 4px),
+      #1b1511;
+  }
+</style>

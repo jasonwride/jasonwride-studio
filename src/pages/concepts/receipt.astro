@@ -1,0 +1,32 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Receipt from '../../components/concepts/Receipt.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { BIO, EMAIL, PROJECTS, SKILLS } from '../../data/about';
+import stats from '../../data/exposure-stats.json';
+
+const fmt = (d?: string) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' }) : '');
+const photos = (await loadPhotos(500)).map((p) => ({ id: p.id, src: p.thumb, alt: p.alt, exif: p.exif ?? '', date: fmt(p.date) }));
+const P = stats.people;
+---
+
+<Concept title="The Receipt" current="receipt" dock="top" fonts="family=Space+Mono:wght@400;700&family=Caveat:wght@500">
+  <Receipt
+    client:load
+    {photos}
+    projects={PROJECTS}
+    bio={BIO}
+    skills={SKILLS}
+    email={EMAIL}
+    stats={{ photos: P.photos, sessions: P.sessions, medianAperture: P.medianAperture }}
+  />
+</Concept>
+
+<style is:global>
+  body {
+    min-height: 100dvh;
+    background:
+      repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.03) 0 3px, transparent 3px 11px),
+      linear-gradient(180deg, #c9b79c, #b39d7e);
+  }
+</style>
