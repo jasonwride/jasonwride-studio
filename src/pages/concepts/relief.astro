@@ -1,0 +1,108 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Relief from '../../components/concepts/Relief.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+
+const portrait = await loadPortrait();
+const land = await loadLandscapes();
+const people = await loadPhotos(900);
+const L = (id: string) => land.find((l) => l.id === id)!;
+const couple = people.find((p) => p.id === 'IMG_7799') ?? people[0];
+
+const models = [
+  {
+    id: 'self',
+    name: 'Mount Jason',
+    place: 'Self-portrait · depth map',
+    note: 'My face, carved from a depth map a model estimated from one photo. The nose is the summit, sorry.',
+    src: portrait.src,
+    heightSrc: portrait.depthSrc,
+    alt: 'Portrait of Jason Wride',
+    relief: 0.3,
+    sea: 0,
+    invert: false,
+  },
+  {
+    id: 'ridge',
+    name: 'Storm Ridge',
+    place: `${L('IMG_0489-2-hdr').place} · ${L('IMG_0489-2-hdr').exif}`,
+    note: 'Snow is bright, so snow is high. The cloud bank carves itself into a plateau above the ridge.',
+    src: L('IMG_0489-2-hdr').thumb,
+    alt: L('IMG_0489-2-hdr').alt,
+    relief: 0.22,
+    sea: 0,
+    invert: false,
+  },
+  {
+    id: 'breakers',
+    name: 'The Breakers',
+    place: `${L('IMG_2129').place} · ${L('IMG_2129').exif}`,
+    note: 'Rows of waves become rows of hills. Raise the sea level and the ocean comes back.',
+    src: L('IMG_2129').thumb,
+    alt: L('IMG_2129').alt,
+    relief: 0.16,
+    sea: 0.32,
+    invert: false,
+  },
+  {
+    id: 'foam',
+    name: 'Foam Atoll',
+    place: `${L('IMG_2090').place} · ${L('IMG_2090').exif}`,
+    note: 'Sea foam on wet sand, at 1:1. The bubbles are an archipelago now.',
+    src: L('IMG_2090').thumb,
+    alt: L('IMG_2090').alt,
+    relief: 0.14,
+    sea: 0.38,
+    invert: false,
+  },
+  {
+    id: 'slope',
+    name: 'North Slope',
+    place: `${L('IMG_0690').place} · ${L('IMG_0690').exif}`,
+    note: 'Already black and white, so it was practically a height map before I got here.',
+    src: L('IMG_0690').thumb,
+    alt: L('IMG_0690').alt,
+    relief: 0.2,
+    sea: 0,
+    invert: false,
+  },
+  {
+    id: 'couple',
+    name: 'Two Peaks',
+    place: `Portrait session · ${couple.exif ?? ''}`,
+    note: 'People make strange mountains. Try Invert and the shadows rise instead.',
+    src: couple.thumb,
+    alt: couple.alt,
+    relief: 0.18,
+    sea: 0,
+    invert: false,
+  },
+  {
+    id: 'dunes',
+    name: 'Dune Fog',
+    place: `${L('IMG_2166').place} · ${L('IMG_2166').exif}`,
+    note: 'Fog at twilight. Inverted, so the dark grass is the high ground and the fog is a lake.',
+    src: L('IMG_2166').thumb,
+    alt: L('IMG_2166').alt,
+    relief: 0.2,
+    sea: 0.18,
+    invert: true,
+  },
+];
+---
+
+<Concept title="Relief" current="relief" dock="top" fonts="family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500">
+  <Relief client:load {models} bio={BIO} projects={PROJECTS} email={EMAIL} />
+</Concept>
+
+<style is:global>
+  html,
+  body {
+    background: #e9e2d4;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

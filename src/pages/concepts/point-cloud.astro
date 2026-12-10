@@ -1,0 +1,25 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import PointCloud from '../../components/concepts/PointCloud.svelte';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadPortrait } from '../../lib/portrait';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+import stats from '../../data/exposure-stats.json';
+
+const portrait = await loadPortrait();
+const l = (await loadLandscapes()).find((x) => x.id === 'IMG_2072')!;
+const landscape = { src: l.thumb, alt: l.alt, place: l.place };
+---
+
+<Concept title="Point Cloud" current="point-cloud" dock="top" fonts="family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700">
+  <PointCloud client:load {portrait} {landscape} bio={BIO} projects={PROJECTS} email={EMAIL} stats={{ photos: stats.people.photos, sessions: stats.people.sessions }} />
+</Concept>
+
+<style is:global>
+  html,
+  body {
+    background: #09090a;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

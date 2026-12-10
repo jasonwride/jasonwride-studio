@@ -1,0 +1,61 @@
+---
+import Concept from '../../layouts/Concept.astro';
+import Ink from '../../components/concepts/Ink.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+
+const people = await loadPhotos(1100);
+const land = await loadLandscapes();
+const pick = (id: string) => land.find((l) => l.id === id)!;
+const places = ['IMG_2072', 'IMG_0591', 'IMG_2129'].map(pick);
+
+const person = (i: number) => {
+  const p = people[i % people.length];
+  return { id: p.id, kind: 'photo' as const, label: 'Portrait', src: p.thumb, alt: p.alt, title: 'Portrait session', caption: `${p.alt}. ${p.exif ?? ''}`.trim() };
+};
+const place = (i: number) => {
+  const l = places[i];
+  return { id: l.id, kind: 'photo' as const, label: l.place.split(',')[0], src: l.full, alt: l.alt, title: l.place, caption: `${l.alt}. ${l.exif}` };
+};
+const project = (i: number) => {
+  const p = PROJECTS[i];
+  return {
+    id: p.id,
+    kind: 'project' as const,
+    label: p.name,
+    meta: `Project 0${i + 1} · ${p.status}`,
+    title: p.name,
+    body: `${p.blurb} Built with ${p.stack.join(', ')}.`,
+    href: p.href,
+    link: p.href?.startsWith('http') ? 'Source on GitHub' : 'Open it',
+  };
+};
+
+const slides = [
+  { id: 'hello', kind: 'title' as const, label: 'Hello', meta: 'jasonwride.studio', title: BIO.name, body: `${BIO.short} Based in ${BIO.where}.` },
+  person(0),
+  place(0),
+  project(0),
+  person(1),
+  place(1),
+  project(1),
+  person(2),
+  place(2),
+  project(2),
+  { id: 'contact', kind: 'contact' as const, label: 'Say hi', meta: 'Contact', title: EMAIL, body: 'Questions, photo sessions, or just to say the ink thing was fun. I read everything.', href: `mailto:${EMAIL}`, link: 'Write an email' },
+];
+---
+
+<Concept title="Ink" current="ink" dock="top" fonts="family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;600">
+  <Ink client:load {slides} />
+</Concept>
+
+<style is:global>
+  html,
+  body {
+    background: #14120f;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>
