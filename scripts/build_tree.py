@@ -1,8 +1,9 @@
 import json
 from pathlib import Path
 
-OUTPUT_JSON = Path("src/data/tree.json")
-TRAITS_JSON = Path("src/data/traits.json")
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_JSON = ROOT / "src/data/tree.json"
+TRAITS_JSON = ROOT / "src/data/traits.json"
 
 tree_data = {
     "name": "LUCA",

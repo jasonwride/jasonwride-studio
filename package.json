@@ -9,7 +9,7 @@
     "check": "astro check",
     "deploy": "astro build && wrangler deploy",
     "astro": "astro",
-    "tree": "python3 build_tree.py",
+    "tree": "python3 scripts/build_tree.py",
     "picker": "bun tools/picker/server.ts",
     "photos:import": "bun tools/picker/import.ts",
     "stats": "bun tools/stats/exposure.ts"

@@ -12,7 +12,7 @@ const photos = await loadPhotos();
 
 <Base
   title="Jason Wride | IS Student & Photographer"
-  description="Portfolio of Jason Wride — Information Systems student, developer, and photographer at the University of Utah."
+  description="Jason Wride's personal site: Information Systems student at the University of Utah, plus photos and side projects."
   particles
 >
   <link slot="head" rel="preload" as="image" href={portrait.src} fetchpriority="high" />
@@ -21,15 +21,15 @@ const photos = await loadPhotos();
     <div class="hero-content">
       <h1 class="bouncy-name">Hi, I'm Jason Wride.</h1>
 
-      <p class="subtitle">IS Student. Photographer. Creator. University of Utah.</p>
+      <p class="subtitle">IS student at the University of Utah. I also take photos and build things.</p>
       <p class="intro-text">
-        Welcome to my studio. This is where code meets creativity, or whatever it is I waste my time on. Take a look
-        around or hmu.
+        This is where I put the stuff I make: photos, little coding projects, and whatever I'm tinkering with lately.
+        Take a look around, or say hi.
       </p>
 
       <DraggableSkills client:visible />
 
-      <a href="mailto:jason.wride@utah.edu" class="cta-button">Get in Touch</a>
+      <a href="mailto:jason.wride@utah.edu" class="cta-button">Say hi</a>
     </div>
 
     <div class="hero-image-container">
@@ -68,13 +68,10 @@ const photos = await loadPhotos();
         <span class="status-pill status-private">Private Repo</span>
         <h3 class="project-title">Local RAG AI Assistant</h3>
         <p class="project-desc">
-          A native macOS/iOS app that leverages local LLMs (via Ollama) to perform Retrieval-Augmented Generation (RAG)
-          on iMessage history.
+          A personal project for searching and asking questions about my own iMessage history using local models
+          through Ollama (RAG).
         </p>
-        <p class="project-desc">
-          Engineered to allow semantic search and "chat with your texts" functionality while maintaining 100% data
-          privacy and offline capability.
-        </p>
+        <p class="project-desc">Everything runs on my own machines, so none of the messages leave my computer.</p>
         <ul class="tech-stack" aria-label="Tech stack">
           <li class="tech-tag">SwiftUI</li>
           <li class="tech-tag">Ollama</li>
@@ -87,10 +84,10 @@ const photos = await loadPhotos();
         <span class="status-pill status-public">Public Repo</span>
         <h3 class="project-title">JasonWride.Studio</h3>
         <p class="project-desc">
-          This site: a static Astro build with Svelte islands, a WebGL depth-mapped portrait, and a themeable design
-          system.
+          The site you're on. Built with Astro and Svelte, with a WebGL depth effect on my profile photo and a few
+          other fun bits.
         </p>
-        <p class="project-desc">Deployed on Cloudflare's edge network, with images optimized at build time.</p>
+        <p class="project-desc">Hosted on Cloudflare Workers.</p>
         <ul class="tech-stack" aria-label="Tech stack">
           <li class="tech-tag">Astro</li>
           <li class="tech-tag">Svelte</li>
