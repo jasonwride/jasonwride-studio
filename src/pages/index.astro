@@ -5,6 +5,20 @@ import Base from '../layouts/Base.astro';
 import MarqueeGallery from '../components/MarqueeGallery.svelte';
 import DepthProfile from '../components/DepthProfile.svelte';
 import DraggableSkills from '../components/DraggableSkills.svelte';
+import { Image } from 'astro:assets';
+import ragOverview from '../assets/projects/imessage-rag/overview.png';
+import ragAsk from '../assets/projects/imessage-rag/ask.png';
+import ragPhotos from '../assets/projects/imessage-rag/photos.png';
+import ragMap from '../assets/projects/imessage-rag/explore-map.png';
+import ragYear from '../assets/projects/imessage-rag/year-review.png';
+
+const ragShots = [
+  { src: ragOverview, label: 'Overview', alt: 'Dashboard overview: message totals, a fun fact and awards for each contact' },
+  { src: ragAsk, label: 'Ask', alt: 'Asking "What is the gate code?" and getting the answer with the message it came from' },
+  { src: ragPhotos, label: 'Photos', alt: 'Searchable grid of photos, screenshots and voice notes with what a local model read from each' },
+  { src: ragMap, label: 'Map', alt: 'A map of every conversation, placed by meaning and labelled by person' },
+  { src: ragYear, label: 'Year', alt: 'Year in review: totals, top five people and messages by month' },
+];
 
 const portrait = await loadPortrait();
 const photos = await loadPhotos();
@@ -46,6 +60,58 @@ const photos = await loadPhotos();
     <h2 id="projects-title" class="section-title">Technical Projects</h2>
 
     <div class="project-grid">
+      <article class="project-card project-card--wide">
+        <span class="status-pill status-private">Private Repo</span>
+
+        <figure class="shot-viewer">
+          <div class="shot-stage">
+            {
+              ragShots.map((shot, i) => (
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  widths={[640, 960, 1600]}
+                  sizes="(max-width: 860px) 100vw, 560px"
+                  class:list={['shot-img', { 'is-active': i === 0 }]}
+                  data-shot={i}
+                  loading="lazy"
+                />
+              ))
+            }
+          </div>
+          <div class="shot-tabs" role="group" aria-label="Screenshots">
+            {
+              ragShots.map((shot, i) => (
+                <button type="button" class="shot-tab" data-shot={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {shot.label}
+                </button>
+              ))
+            }
+          </div>
+          <figcaption class="shot-caption">Screenshots use the repo's made-up demo data, not real messages.</figcaption>
+        </figure>
+
+        <div class="project-body">
+          <h3 class="project-title">imessage-local-rag</h3>
+          <p class="project-desc">
+            Ask questions about my own iMessage history and get a short answer with the exact messages it came from. It
+            also searches what's in photos and voice notes, and has a dashboard of texting stats.
+          </p>
+          <p class="project-desc">
+            It runs fully local: SQLite on my Mac, and Ollama models on a GPU desktop on my home network. Nothing leaves
+            that network, and the code and tests enforce it. I picked the models and the search setup by running evals,
+            not by guessing.
+          </p>
+          <ul class="tech-stack" aria-label="Tech stack">
+            <li class="tech-tag">Python</li>
+            <li class="tech-tag">SQLite FTS5</li>
+            <li class="tech-tag">numpy</li>
+            <li class="tech-tag">FastAPI</li>
+            <li class="tech-tag">Ollama</li>
+          </ul>
+        </div>
+      </article>
+
       <article class="project-card">
         <span class="status-pill status-public">Interactive</span>
         <h3 class="project-title">The Tree of Life</h3>
@@ -62,22 +128,6 @@ const photos = await loadPhotos();
           <li class="tech-tag">Python</li>
         </ul>
         <a href="/tree-of-life" class="project-link">Explore the Tree &rarr;</a>
-      </article>
-
-      <article class="project-card">
-        <span class="status-pill status-private">Private Repo</span>
-        <h3 class="project-title">Local RAG AI Assistant</h3>
-        <p class="project-desc">
-          A personal project for searching and asking questions about my own iMessage history using local models
-          through Ollama (RAG).
-        </p>
-        <p class="project-desc">Everything runs on my own machines, so none of the messages leave my computer.</p>
-        <ul class="tech-stack" aria-label="Tech stack">
-          <li class="tech-tag">SwiftUI</li>
-          <li class="tech-tag">Ollama</li>
-          <li class="tech-tag">Vector DB</li>
-          <li class="tech-tag">Local LLM</li>
-        </ul>
       </article>
 
       <article class="project-card">
@@ -101,6 +151,21 @@ const photos = await loadPhotos();
     </div>
   </section>
 </Base>
+
+<script>
+  // Screenshot viewer on the featured project card: tabs swap which shot is showing
+  for (const viewer of document.querySelectorAll<HTMLElement>('.shot-viewer')) {
+    const imgs = viewer.querySelectorAll<HTMLElement>('.shot-img');
+    const tabs = viewer.querySelectorAll<HTMLButtonElement>('.shot-tab');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const n = tab.dataset.shot;
+        imgs.forEach((img) => img.classList.toggle('is-active', img.dataset.shot === n));
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      });
+    });
+  }
+</script>
 
 <script>
   // Bouncy name: split the heading into letters that wave in, then hop on hover

@@ -479,6 +479,120 @@ footer {
 .status-private { background: var(--pill-neutral-bg); color: var(--pill-neutral-text); }
 .status-public { background: var(--pill-info-bg); color: var(--pill-info-text); }
 
+/* Featured card: spans the grid, screenshots beside the write-up */
+.project-card--wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.project-card--wide .project-title {
+  margin-top: 2rem; /* clear the status pill */
+}
+
+@media (max-width: 860px) {
+  .project-card--wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .project-card--wide .shot-viewer {
+    margin-top: 2rem; /* status pill sits above the shots */
+  }
+  .project-card--wide .project-title {
+    margin-top: 0;
+  }
+}
+
+.shot-viewer {
+  margin: 0;
+}
+
+.shot-stage {
+  display: grid;
+  aspect-ratio: 1600 / 1111;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+}
+
+.shot-img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.015);
+  transition: opacity 0.3s ease, transform 0.4s ease, visibility 0s linear 0.3s;
+}
+
+.shot-img.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.4s ease;
+}
+
+.shot-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.shot-tab {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.shot-tab:hover {
+  color: var(--text-base);
+  transform: translateY(-2px);
+}
+
+.shot-tab[aria-pressed='true'] {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--on-accent);
+}
+
+.shot-tab:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.shot-caption {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-img,
+  .shot-img.is-active {
+    transition: none;
+    transform: none;
+  }
+}
+
 .project-link {
   display: inline-block;
   margin-top: 1.5rem;

@@ -32,9 +32,9 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'rag',
-    name: 'Local RAG Assistant',
-    blurb: 'Search and ask questions about my own iMessage history with local models through Ollama. Nothing leaves my machine.',
-    stack: ['SwiftUI', 'Ollama', 'Vector DB'],
+    name: 'imessage-local-rag',
+    blurb: 'Ask questions about my own iMessage history and get answers with the messages they came from. Photos, voice notes and a stats dashboard too. Fully local: nothing leaves my network.',
+    stack: ['Python', 'SQLite', 'Ollama'],
     status: 'Private repo',
   },
   {
