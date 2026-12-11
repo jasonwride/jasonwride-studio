@@ -35,7 +35,8 @@ export const PROJECTS: Project[] = [
     name: 'imessage-local-rag',
     blurb: 'Ask questions about my own iMessage history and get answers with the messages they came from. Photos, voice notes and a stats dashboard too. Fully local: nothing leaves my network.',
     stack: ['Python', 'SQLite', 'Ollama'],
-    status: 'Private repo',
+    href: 'https://github.com/jasonwride/imessage-local-rag',
+    status: 'Public repo',
   },
   {
     id: 'studio',
