@@ -7,7 +7,8 @@
     { id: 'cookie', name: 'Silver print', bg: '#F2EEE5', text: '#171513', accent: '#C23A17' },
     { id: 'lab', name: 'Darkroom', bg: '#141211', text: '#EDE6D9', accent: '#FF5B3A' },
     { id: 'editorial', name: 'Newsprint', bg: '#E6E3DC', text: '#121212', accent: '#2249C9' },
-    { id: 'forest', name: 'Cyanotype', bg: '#173A5E', text: '#EEF2F4', accent: '#F4C64E' }
+    { id: 'forest', name: 'Cyanotype', bg: '#173A5E', text: '#EEF2F4', accent: '#F4C64E' },
+    { id: 'glass', name: 'Liquid glass', bg: 'linear-gradient(135deg, #0c2131, #3d6a86 55%, #e8eef2)', text: '#F7F9FB', accent: '#FFC95C' }
   ];
 
   let currentThemeId = $state('cookie');
@@ -270,6 +271,11 @@
   .dot-accent, .dot-text {
     width: 9px;
     height: 9px;
+  }
+
+  /* Fifth option spans the row */
+  .preset-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .preset-name {

@@ -98,7 +98,7 @@ body {
   font-variation-settings: 'wdth' 100;
   color: var(--text-base);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip; /* not hidden: that would stop the glass nav from sticking */
 }
 
 ::selection {
@@ -665,4 +665,263 @@ footer {
   font-size: 1.05rem;
   line-height: 1.6;
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Liquid glass theme
+   Everything else on the site is flat print; this theme swaps the paper for
+   one of my photos (sea foam, Oregon coast) and turns each block into a pane
+   of thick glass. Three layers make it read as glass rather than frost:
+   - refraction: an SVG lens (#liquid-lens in Base.astro) bends the backdrop
+     near the edges, in Chromium; elsewhere it falls back to blur only
+   - a specular rim: bright top edge, faint sides, soft inner thickness
+   - light that follows the pointer (--px/--py, set by Base.astro)
+   ========================================================================== */
+[data-theme="glass"] {
+  --bg-base: #0c2131;
+  --text-base: #F7F9FB;
+  --text-muted: rgba(235, 242, 248, 0.86);
+  --rule: rgba(255, 255, 255, 0.5);
+  --rule-soft: rgba(255, 255, 255, 0.22);
+  --accent-color: #FFC95C;
+  --on-accent: #10202C;
+  --film-base: rgba(4, 12, 20, 0.5);
+  --edge-print: #FFC95C;
+  --glass-tint: rgba(10, 28, 44, 0.52);
+  color-scheme: dark;
+}
+
+html[data-theme="glass"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(6, 18, 30, 0.18), rgba(6, 18, 30, 0.38)),
+    var(--glass-photo) center / cover no-repeat;
+}
+
+@media (max-width: 700px) {
+  html[data-theme="glass"] body::before {
+    background:
+      linear-gradient(rgba(6, 18, 30, 0.18), rgba(6, 18, 30, 0.38)),
+      var(--glass-photo-small) center / cover no-repeat;
+  }
+}
+
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* --- The pane recipe --- */
+html[data-theme="glass"] :is(
+  .navbar,
+  .hero-content,
+  .hero-figure,
+  .section-head,
+  .project-card,
+  footer,
+  .cta-button,
+  .skill-icon-wrapper,
+  .liquid-pill,
+  .liquid-drawer
+) {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 28px rgba(255, 255, 255, 0.07),
+    0 22px 44px -18px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease,
+    background-color 0.35s ease;
+}
+
+/* Chromium: bend the backdrop through the lens, then frost it lightly */
+html.refract[data-theme="glass"] :is(
+  .navbar,
+  .hero-content,
+  .hero-figure,
+  .section-head,
+  .project-card,
+  footer,
+  .liquid-drawer
+) {
+  backdrop-filter: url(#liquid-lens) blur(4px) saturate(180%);
+}
+
+/* Light that follows the pointer, under the text */
+html[data-theme="glass"] :is(
+  .navbar,
+  .hero-content,
+  .hero-figure,
+  .section-head,
+  .project-card,
+  footer,
+  .cta-button,
+  .skill-icon-wrapper,
+  .liquid-pill,
+  .liquid-drawer
+)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      520px circle at var(--px, 25vw) var(--py, -10vh),
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.05) 40%,
+      transparent 70%
+    )
+    fixed;
+}
+
+html[data-theme="glass"] :is(h1, h2, h3, .subtitle) {
+  text-shadow: 0 1px 18px rgba(0, 20, 40, 0.35);
+}
+
+/* --- Layout changes for glass --- */
+html[data-theme="glass"] .navbar {
+  position: sticky;
+  top: 0.9rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  align-items: center;
+}
+
+html[data-theme="glass"] .hero-container {
+  align-items: stretch;
+  gap: 2rem;
+}
+
+html[data-theme="glass"] .hero-content {
+  padding: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 36px;
+}
+
+html[data-theme="glass"] .hero-figure {
+  padding: 12px 12px 0;
+  border-radius: 36px;
+}
+
+html[data-theme="glass"] .hero-image-container {
+  border: none;
+  border-radius: 26px;
+}
+
+html[data-theme="glass"] .hero-figure figcaption {
+  padding: 0.7rem 0.6rem 0.9rem;
+  margin: 0;
+}
+
+html[data-theme="glass"] .section-head {
+  padding: 1rem 1.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+  align-items: center;
+}
+
+html[data-theme="glass"] .project-grid {
+  gap: 1.1rem;
+  background: none;
+  border: none;
+}
+
+html[data-theme="glass"] .project-card:hover {
+  transform: translateY(-4px);
+  background: rgba(10, 28, 44, 0.46);
+}
+
+html[data-theme="glass"] .shot-stage {
+  border: none;
+  border-radius: 18px;
+}
+
+html[data-theme="glass"] footer {
+  padding: 1rem 1.6rem;
+  margin-bottom: 5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+}
+
+html[data-theme="glass"] .cta-button {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--accent-color) 85%, transparent);
+  color: var(--on-accent);
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="glass"] .cta-button:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 26px 44px -16px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="glass"] .skill-icon-wrapper {
+  border-radius: 18px;
+}
+
+/* The film strip becomes a smoked-glass rail */
+html[data-theme="glass"] .marquee-container {
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  border-block: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="glass"] .marquee-set {
+  --hole: rgba(255, 255, 255, 0.55);
+}
+
+/* Theme picker */
+html[data-theme="glass"] .liquid-pill {
+  border-radius: 999px;
+}
+
+html[data-theme="glass"] .liquid-drawer {
+  border-radius: 24px;
+}
+
+html[data-theme="glass"] .toggle-trigger:hover,
+html[data-theme="glass"] .toggle-trigger[aria-expanded='true'] {
+  transform: translateY(-2px);
+}
+
+html[data-theme="glass"] :is(.preset-card, .preset-preview, .custom-color-field) {
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  html[data-theme="glass"] .hero-content {
+    padding: 1.75rem 1.5rem;
+    border-radius: 28px;
+  }
+  html[data-theme="glass"] .hero-figure {
+    border-radius: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-theme="glass"] .navbar {
+    padding: 0.65rem 1.1rem;
+  }
 }
