@@ -1,8 +1,8 @@
 // Shared facts + copy for the Round 5 concepts, so every toy says the same true things.
 
 export const EMAIL = 'jason.wride@utah.edu';
-export const GITHUB = 'https://github.com/twitterspree';
-export const REPO = 'https://github.com/twitterspree/jasonwride-studio';
+export const GITHUB = 'https://github.com/jasonwride';
+export const REPO = 'https://github.com/jasonwride/jasonwride-studio';
 
 export const BIO = {
   name: 'Jason Wride',

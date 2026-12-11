@@ -133,7 +133,7 @@
     const PROJECTS = [
         { key: 'tree', label: 'TREE OF LIFE', icon: '🌳', text: 'Interactive radial tree of convergent evolution. Pick a trait, watch unrelated lineages light up.', stack: 'Svelte · Canvas 2D · Python', href: '/tree-of-life' },
         { key: 'rag', label: 'LOCAL RAG', icon: '💬', text: 'macOS/iOS app: a local language model over your iMessage history. Fully offline.', stack: 'SwiftUI · Ollama · Vector DB' },
-        { key: 'site', label: 'THIS BUILDING', icon: '🏢', text: 'The site you’re standing in. Astro + Svelte; the ding is synthesized live.', stack: 'Astro · Svelte · Web Audio', href: 'https://github.com/twitterspree/jasonwride-studio' }
+        { key: 'site', label: 'THIS BUILDING', icon: '🏢', text: 'The site you’re standing in. Astro + Svelte; the ding is synthesized live.', stack: 'Astro · Svelte · Web Audio', href: 'https://github.com/jasonwride/jasonwride-studio' }
     ];
     let openCrate = $state(null);
 

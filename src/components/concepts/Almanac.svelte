@@ -270,7 +270,7 @@
                 <p><b>PRIVATE SALE (not for sale) —</b> Local RAG assistant for macOS/iOS. Chats with your iMessage history. Never leaves your device.</p>
                 <p><b>SERVICES —</b> Portraits: seniors, couples, dances. Shoots in the late afternoon. Ask about golden hour.</p>
                 <p><b>WANTED —</b> Fog. Any amount. Will travel.</p>
-                <p><b>FREE —</b> This website’s source code. <a href="https://github.com/twitterspree/jasonwride-studio">Pick up at GitHub.</a></p>
+                <p><b>FREE —</b> This website’s source code. <a href="https://github.com/jasonwride/jasonwride-studio">Pick up at GitHub.</a></p>
                 <p><b>NOTICE —</b> This paper is computed in your browser. Sun & moon: math. Weather: Open-Meteo.</p>
             </div>
         </section>
