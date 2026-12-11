@@ -4,8 +4,8 @@
   let { treeData, traitInfo = {} } = $props();
 
   const NODE_COLOR = '#5FBFF9';
-  const LABEL_FONT = '400 11px Rubik, sans-serif';
-  const LABEL_FONT_ACTIVE = '600 12px Rubik, sans-serif';
+  const LABEL_FONT = '400 11px Archivo, sans-serif';
+  const LABEL_FONT_ACTIVE = '600 12px Archivo, sans-serif';
   // Below this logical width the canvas renders at MIN_WIDTH and is CSS-scaled
   // down, so the layout never collapses (pinch-zoom works for detail).
   const MIN_WIDTH = 620;
@@ -209,7 +209,7 @@
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 9px Rubik, sans-serif';
+    ctx.font = '700 9px Archivo, sans-serif';
     ctx.fillStyle = rootActive ? NODE_COLOR : '#8E9BB0';
     ctx.fillText('LUCA', cx, cy);
   }

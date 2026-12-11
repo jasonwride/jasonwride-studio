@@ -1,5 +1,5 @@
 ---
-import { loadPhotos } from '../lib/photos';
+import { loadPhotos, CAMERA, LENS } from '../lib/photos';
 import { loadPortrait } from '../lib/portrait';
 import Base from '../layouts/Base.astro';
 import MarqueeGallery from '../components/MarqueeGallery.svelte';
@@ -27,7 +27,6 @@ const photos = await loadPhotos();
 <Base
   title="Jason Wride | IS Student & Photographer"
   description="Jason Wride's personal site: Information Systems student at the University of Utah, plus photos and side projects."
-  particles
 >
   <link slot="head" rel="preload" as="image" href={portrait.src} fetchpriority="high" />
 
@@ -46,22 +45,37 @@ const photos = await loadPhotos();
       <a href="mailto:jason.wride@utah.edu" class="cta-button">Say hi</a>
     </div>
 
-    <div class="hero-image-container">
-      <DepthProfile client:load {...portrait} alt="Portrait of Jason Wride" />
-    </div>
+    <figure class="hero-figure">
+      <div class="hero-image-container">
+        <DepthProfile client:load {...portrait} alt="Portrait of Jason Wride" />
+      </div>
+      <figcaption class="mono">
+        <span>Fig. 1: Me, with a depth map</span>
+        <span class="hover-hint" aria-hidden="true">Move your cursor over it</span>
+      </figcaption>
+    </figure>
   </main>
 
   <section id="shots" class="gallery-section" aria-labelledby="shots-title">
-    <h2 id="shots-title" class="section-title">Photo slides...</h2>
+    <div class="section-head">
+      <h2 id="shots-title" class="section-title"><span class="section-num">01</span>Photos</h2>
+      <p class="section-note mono">{CAMERA} &middot; {LENS}<br /> Click a frame to enlarge</p>
+    </div>
     <MarqueeGallery client:visible images={photos} />
   </section>
 
   <section id="projects" class="projects-section" aria-labelledby="projects-title">
-    <h2 id="projects-title" class="section-title">Technical Projects</h2>
+    <div class="section-head">
+      <h2 id="projects-title" class="section-title"><span class="section-num">02</span>Projects</h2>
+      <p class="section-note mono">3 entries</p>
+    </div>
 
     <div class="project-grid">
       <article class="project-card project-card--wide">
-        <span class="status-pill status-public">Public Repo</span>
+        <p class="project-meta mono">
+          <span>No. 01</span>
+          <span class="status-pill status-public">Public repo</span>
+        </p>
 
         <figure class="shot-viewer">
           <div class="shot-stage">
@@ -88,7 +102,7 @@ const photos = await loadPhotos();
               ))
             }
           </div>
-          <figcaption class="shot-caption">Screenshots use the repo's made-up demo data, not real messages.</figcaption>
+          <figcaption class="shot-caption mono">Screenshots use the repo's made-up demo data, not real messages.</figcaption>
         </figure>
 
         <div class="project-body">
@@ -113,13 +127,16 @@ const photos = await loadPhotos();
             href="https://github.com/jasonwride/imessage-local-rag"
             target="_blank"
             rel="noopener"
-            class="project-link">View Source Code &rarr;</a
+            class="project-link">Source code &rarr;</a
           >
         </div>
       </article>
 
       <article class="project-card">
-        <span class="status-pill status-public">Interactive</span>
+        <p class="project-meta mono">
+          <span>No. 02</span>
+          <span class="status-pill status-public">Interactive</span>
+        </p>
         <h3 class="project-title">The Tree of Life</h3>
         <p class="project-desc">
           An interactive radial cladogram mapping convergent evolution — pick a trait like flight or venom and watch
@@ -133,11 +150,14 @@ const photos = await loadPhotos();
           <li class="tech-tag">Canvas API</li>
           <li class="tech-tag">Python</li>
         </ul>
-        <a href="/tree-of-life" class="project-link">Explore the Tree &rarr;</a>
+        <a href="/tree-of-life" class="project-link">Explore the tree &rarr;</a>
       </article>
 
       <article class="project-card">
-        <span class="status-pill status-public">Public Repo</span>
+        <p class="project-meta mono">
+          <span>No. 03</span>
+          <span class="status-pill status-public">Public repo</span>
+        </p>
         <h3 class="project-title">JasonWride.Studio</h3>
         <p class="project-desc">
           The site you're on. Built with Astro and Svelte, with a WebGL depth effect on my profile photo and a few
@@ -151,7 +171,7 @@ const photos = await loadPhotos();
           <li class="tech-tag">TypeScript</li>
         </ul>
         <a href="https://github.com/jasonwride/jasonwride-studio" target="_blank" rel="noopener" class="project-link"
-          >View Source Code &rarr;</a
+          >Source code &rarr;</a
         >
       </article>
     </div>

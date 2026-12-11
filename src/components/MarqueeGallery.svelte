@@ -1,5 +1,5 @@
 <script>
-    /** @type {{ images: { id: string, thumb: string, srcset: string, width: number, height: number, full: string, alt: string }[] }} */
+    /** @type {{ images: { id: string, thumb: string, srcset: string, width: number, height: number, full: string, alt: string, date?: string, exif?: string }[] }} */
     let { images = [] } = $props();
 
     let selected = $state(null);
@@ -31,8 +31,8 @@
         <!-- The track is rendered twice for a seamless loop; the duplicate is inert, so only the first copy is focusable or announced -->
         {#each [0, 1] as copy}
             <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
-                {#each images as img (img.id)}
-                    <li>
+                {#each images as img, i (img.id)}
+                    <li data-frame={i + 1}>
                         <button
                             class="img-btn"
                             onclick={(e) => open(img, e)}
@@ -59,25 +59,31 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog class="lightbox" bind:this={dialog} aria-label={selected?.alt} onclick={close} onclose={onClose}>
     {#if selected}
-        <img src={selected.full} alt={selected.alt} />
+        <figure class="lightbox-print">
+            <img src={selected.full} alt={selected.alt} />
+            {#if selected.exif || selected.date}
+                <figcaption>{[selected.date, selected.exif].filter(Boolean).join(' · ')}</figcaption>
+            {/if}
+        </figure>
     {/if}
     <button class="lightbox-close" onclick={close} aria-label="Close" autofocus>✕</button>
 </dialog>
 
 <style>
+    /* A strip of 35mm film: dark base, sprocket holes punched through to the
+       page, frame numbers printed on the edge. Holes and numbers live on each
+       set, so they travel with the photos. */
     .marquee-container {
         width: 100%;
         overflow: hidden;
         position: relative;
-        padding: 2rem 0;
-        mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-        -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        background: var(--film-base, #1b1714);
     }
 
     .marquee-track {
         display: flex;
         width: max-content;
-        animation: scroll 40s linear infinite;
+        animation: scroll 50s linear infinite;
     }
 
     /* Pause while the visitor is looking at (or tabbing through) a photo */
@@ -88,10 +94,33 @@
     }
 
     .marquee-set {
+        --hole: var(--bg-base, #f2eee5);
         display: flex;
-        gap: 1.5rem;
-        padding-right: 1.5rem; /* matches gap so the loop seam is even */
+        gap: 1.25rem;
+        padding: 30px 1.25rem 44px 0; /* right padding matches gap so the loop seam is even */
         list-style: none;
+        background:
+            repeating-linear-gradient(90deg, transparent 0 7px, var(--hole) 7px 19px, transparent 19px 26px)
+                left top 9px / 100% 12px no-repeat,
+            repeating-linear-gradient(90deg, transparent 0 7px, var(--hole) 7px 19px, transparent 19px 26px)
+                left bottom 9px / 100% 12px no-repeat;
+    }
+
+    .marquee-set li {
+        position: relative;
+    }
+
+    /* Edge print, like the numbers on a real negative */
+    .marquee-set li::after {
+        content: attr(data-frame) '  \25B8  ' attr(data-frame) 'A';
+        white-space: pre;
+        position: absolute;
+        left: 2px;
+        bottom: -24px;
+        font: 500 0.68rem/1 var(--font-mono, monospace);
+        letter-spacing: 0.08em;
+        color: var(--edge-print, #e8a33d);
+        pointer-events: none;
     }
 
     .img-btn {
@@ -100,24 +129,38 @@
         padding: 0;
         cursor: zoom-in;
         display: block;
-        border-radius: 16px;
+        position: relative;
     }
 
     .marquee-item {
         height: 300px;
         width: auto;
-        border-radius: 16px;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         object-fit: cover;
         display: block;
-        background: var(--surface-soft);
+        background: #2a2420;
     }
 
-    .img-btn:hover .marquee-item,
-    .img-btn:focus-visible .marquee-item {
-        transform: scale(1.05);
-        box-shadow: 0 10px 30px var(--accent-glow);
+    /* Hover marks the frame the way you'd circle a pick on a contact sheet */
+    .img-btn::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+        border: 3px solid var(--accent-color, #c23a17);
+        border-radius: 46% 54% 44% 56% / 52% 46% 54% 48%;
+        opacity: 0;
+        transform: rotate(-2deg) scale(0.94);
+        transition: opacity 0.15s ease, transform 0.2s ease;
+        pointer-events: none;
+    }
+
+    .img-btn:hover::after,
+    .img-btn:focus-visible::after {
+        opacity: 1;
+        transform: rotate(-2deg) scale(1);
+    }
+
+    .img-btn:focus-visible {
+        outline: none;
     }
 
     @media (max-width: 600px) {
@@ -135,8 +178,6 @@
     @media (prefers-reduced-motion: reduce) {
         .marquee-container {
             overflow-x: auto;
-            mask-image: none;
-            -webkit-mask-image: none;
         }
         .marquee-track {
             animation: none;
@@ -175,15 +216,36 @@
     }
 
     .lightbox::backdrop {
-        background: rgba(20, 18, 18, 0.9);
-        backdrop-filter: blur(5px);
+        background: rgba(14, 12, 11, 0.94);
+    }
+
+    /* The enlargement is a print: white border, caption underneath */
+    .lightbox-print {
+        margin: 0;
+        padding: 14px 14px 0;
+        background: #f7f4ee;
+        max-width: 92vw;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
     }
 
     .lightbox img {
-        max-width: 90%;
-        max-height: 90%;
-        border-radius: 12px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        display: block;
+        max-width: 100%;
+        max-height: calc(92vh - 60px);
+        object-fit: contain;
+    }
+
+    .lightbox-print figcaption {
+        padding: 10px 0 12px;
+        font: 0.75rem/1 var(--font-mono, monospace);
+        color: #3d3934;
+        letter-spacing: 0.03em;
+    }
+
+    .lightbox-print:not(:has(figcaption)) {
+        padding-bottom: 14px;
     }
 
     .lightbox-close {
@@ -192,12 +254,16 @@
         right: 1.25rem;
         width: 44px;
         height: 44px;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: transparent;
         color: #fff;
-        font-size: 1.1rem;
+        font: 1rem var(--font-mono, monospace);
         cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+        background: #fff;
+        color: #111;
     }
 
     @keyframes fadeIn {

@@ -52,7 +52,10 @@ const isHome = Astro.url.pathname === '/';
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="jasonwride.studio" />
@@ -75,16 +78,16 @@ const isHome = Astro.url.pathname === '/';
       <div class="nav-links">
         <a href={isHome ? '#shots' : '/#shots'} class="nav-item">Photos</a>
         <a href={isHome ? '#projects' : '/#projects'} class="nav-item">Projects</a>
-        <a href="mailto:jason.wride@utah.edu" class="nav-item contact-pill">Hi! <span aria-hidden="true">👋</span></a>
+        <a href="mailto:jason.wride@utah.edu" class="nav-item contact-pill">Say hi <span aria-hidden="true">&rarr;</span></a>
       </div>
     </nav>
 
     <slot />
 
     <footer>
-      <p>&copy; {new Date().getFullYear()} Jason Wride. All rights reserved.</p>
+      <p>&copy; {new Date().getFullYear()} Jason Wride &middot; Santaquin, Utah</p>
       <p class="footer-stack">
-        Built with <span>Astro</span>, <span>Svelte</span> &amp; <span>WebGL</span>.
+        Set in Archivo &amp; Plex Mono. Built with <span>Astro</span>, <span>Svelte</span> &amp; <span>WebGL</span>.
       </p>
     </footer>
 

@@ -201,7 +201,6 @@
         height: 100%;
         position: relative;
         overflow: hidden;
-        border-radius: 30px;
     }
 
     .depth-fallback,

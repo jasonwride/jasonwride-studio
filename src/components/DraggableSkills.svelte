@@ -162,17 +162,16 @@
 
     .skill-icon-wrapper {
         position: relative;
-        width: 60px;
-        height: 60px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 50%;
-        background: var(--card-bg);
-        box-shadow: var(--shadow-soft);
+        width: 58px;
+        height: 58px;
+        border: 1.5px solid var(--rule, currentColor);
+        border-radius: 3px;
+        background: var(--bg-base);
         display: flex;
         justify-content: center;
         align-items: center;
         cursor: grab;
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .is-dragging .skill-icon-wrapper {
@@ -186,8 +185,7 @@
 
     .skill-icon-wrapper:hover,
     .skill-icon-wrapper:focus-visible {
-        transform: scale(1.15) rotate(5deg);
-        box-shadow: 0 15px 35px var(--accent-glow);
+        transform: rotate(-8deg) translateY(-4px);
     }
 
     /* Tooltip */
@@ -199,9 +197,9 @@
         transform: translateX(-50%) scale(0);
         background-color: var(--text-base);
         color: var(--bg-base);
-        padding: 0.5rem 1rem;
-        border-radius: 15px;
-        font: 500 0.85rem 'Rubik', sans-serif;
+        padding: 0.4rem 0.7rem;
+        font: 500 0.75rem var(--font-mono, monospace);
+        letter-spacing: 0.03em;
         white-space: nowrap;
         opacity: 0;
         transition: all 0.3s ease;
@@ -220,9 +218,4 @@
         display: none;
     }
 
-    @media (max-width: 900px) {
-        .skills-bar {
-            justify-content: center;
-        }
-    }
 </style>

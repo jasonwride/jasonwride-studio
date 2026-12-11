@@ -4,10 +4,10 @@
   // Token values live in global.css under [data-theme]; these are just for the picker UI.
   // Keep ids in sync with the boot script in Base.astro.
   const THEMES = [
-    { id: 'cookie', name: 'Warm Studio', bg: '#FFF8F0', text: '#332D2D', accent: '#FF9248' },
-    { id: 'lab', name: 'Deep Obsidian', bg: '#0A0D14', text: '#F0F3F8', accent: '#5FBFF9' },
-    { id: 'editorial', name: 'Architectural Paper', bg: '#F5F5F0', text: '#1C1C1A', accent: '#E65C00' },
-    { id: 'forest', name: 'Nordic Moss', bg: '#0E1614', text: '#E2EBE6', accent: '#48D597' }
+    { id: 'cookie', name: 'Silver print', bg: '#F2EEE5', text: '#171513', accent: '#C23A17' },
+    { id: 'lab', name: 'Darkroom', bg: '#141211', text: '#EDE6D9', accent: '#FF5B3A' },
+    { id: 'editorial', name: 'Newsprint', bg: '#E6E3DC', text: '#121212', accent: '#2249C9' },
+    { id: 'forest', name: 'Cyanotype', bg: '#173A5E', text: '#EEF2F4', accent: '#F4C64E' }
   ];
 
   let currentThemeId = $state('cookie');
@@ -76,7 +76,7 @@
   {#if isOpen}
     <div class="liquid-drawer" id="theme-drawer" role="dialog" aria-label="Palette settings">
       <div class="drawer-header">
-        <span class="drawer-title">Palette System</span>
+        <span class="drawer-title">Print process</span>
         <label class="custom-color-field" title="Pick precise accent hex">
           <input type="color" value={accent} oninput={handleAccentChange} aria-label="Custom accent colour" />
           <span class="hex-readout">{accent.toUpperCase()}</span>
@@ -111,61 +111,50 @@
     <span class="swatch-ring" style:border-color={accent}>
       <span class="swatch-fill" style:background={accent}></span>
     </span>
-    <span class="pill-label">Theme Lab</span>
+    <span class="pill-label">Colors</span>
   </button>
 </div>
 
 <style>
   .liquid-dock {
     position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
+    bottom: 1.25rem;
+    right: 1.25rem;
     z-index: 1000;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    font-family: 'Rubik', sans-serif;
+    font-family: var(--font-mono, monospace);
   }
 
-  /* --- LIQUID GLASS RECIPE --- */
+  /* Flat, printed: paper fill, ink border, a hard shadow when lifted */
   .liquid-pill,
   .liquid-drawer {
-    background: var(--glass-surface, rgba(255, 255, 255, 0.45));
-    backdrop-filter: blur(20px) saturate(190%);
-    -webkit-backdrop-filter: blur(20px) saturate(190%);
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.3));
-    
-    /* Top specular highlight reflection */
-    box-shadow: 
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.35),
-      inset 0 -1px 1px 0 rgba(0, 0, 0, 0.05),
-      0 12px 36px rgba(0, 0, 0, 0.18);
+    background: var(--bg-base, #f2eee5);
+    border: 1.5px solid var(--rule, #171513);
+    color: var(--text-base, #171513);
   }
 
   .toggle-trigger {
     font: inherit;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.5rem 1rem;
-    border-radius: 9999px;
+    gap: 0.55rem;
+    padding: 0.45rem 0.8rem;
     cursor: pointer;
-    color: var(--text-base, #332D2D);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .toggle-trigger:hover {
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.5),
-      0 16px 40px rgba(0, 0, 0, 0.22);
+  .toggle-trigger:hover,
+  .toggle-trigger[aria-expanded='true'] {
+    transform: translate(-2px, -2px);
+    box-shadow: 2px 2px 0 var(--rule, #171513);
   }
 
   .swatch-ring {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -174,44 +163,40 @@
   .swatch-fill {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
   }
 
   .pill-label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: -0.2px;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 
   .liquid-drawer {
     margin-bottom: 0.6rem;
-    padding: 1.1rem;
-    border-radius: 20px;
+    padding: 0.9rem;
     width: 280px;
-    color: var(--text-base, #332D2D);
-    animation: drawerReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-shadow: 4px 4px 0 var(--rule, #171513);
+    animation: drawerReveal 0.18s ease-out forwards;
   }
 
   @keyframes drawerReveal {
-    from { opacity: 0; transform: translateY(10px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .drawer-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.8rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(125, 125, 125, 0.15);
+    border-bottom: 1px solid var(--rule-soft, rgba(0, 0, 0, 0.2));
   }
 
   .drawer-title {
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    opacity: 0.8;
+    letter-spacing: 0.06em;
   }
 
   .custom-color-field {
@@ -219,9 +204,8 @@
     align-items: center;
     gap: 0.4rem;
     cursor: pointer;
-    background: rgba(125, 125, 125, 0.1);
-    padding: 0.2rem 0.45rem;
-    border-radius: 8px;
+    padding: 0.15rem 0.35rem;
+    border: 1px solid var(--rule-soft, rgba(0, 0, 0, 0.2));
   }
 
   .custom-color-field input[type="color"] {
@@ -230,7 +214,6 @@
     border: none;
     width: 16px;
     height: 16px;
-    border-radius: 50%;
     background: none;
     cursor: pointer;
   }
@@ -240,15 +223,11 @@
   }
 
   .custom-color-field input[type="color"]::-webkit-color-swatch {
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 50%;
+    border: 1px solid var(--rule, #171513);
   }
 
   .hex-readout {
-    font-family: monospace;
     font-size: 0.72rem;
-    font-weight: 600;
-    opacity: 0.85;
   }
 
   .theme-grid {
@@ -260,47 +239,41 @@
   .preset-card {
     font: inherit;
     color: inherit;
-    background: rgba(125, 125, 125, 0.08);
-    border: 1px solid rgba(125, 125, 125, 0.12);
-    border-radius: 12px;
-    padding: 0.5rem;
+    background: none;
+    border: 1px solid var(--rule-soft, rgba(0, 0, 0, 0.2));
+    padding: 0.45rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 0.4rem;
     cursor: pointer;
-    transition: all 0.15s ease;
   }
 
   .preset-card:hover {
-    background: rgba(125, 125, 125, 0.15);
+    border-color: var(--rule, #171513);
   }
 
   .preset-card.active {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border: 1.5px solid var(--accent-color);
   }
 
   .preset-preview {
     width: 100%;
     height: 28px;
-    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.15);
   }
 
   .dot-accent, .dot-text {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+    width: 9px;
+    height: 9px;
   }
 
   .preset-name {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-base, #332D2D);
+    font-size: 0.68rem;
+    text-align: left;
   }
 </style>
