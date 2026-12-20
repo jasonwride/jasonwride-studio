@@ -37,9 +37,9 @@ export async function loadPhotos(thumbHeight = 300): Promise<Photo[]> {
         const src = mod.default;
         const m = (meta as Record<string, Meta>)[id];
         const [thumb, thumb2x, full] = await Promise.all([
-          getImage({ src, height: thumbHeight, format: 'webp' }),
-          getImage({ src, height: thumbHeight * 2, format: 'webp' }),
-          getImage({ src, width: src.width > src.height ? 1800 : 1200, format: 'webp', quality: 85 }),
+          getImage({ src, height: thumbHeight, format: 'avif', quality: 55 }),
+          getImage({ src, height: thumbHeight * 2, format: 'avif', quality: 55 }),
+          getImage({ src, width: src.width > src.height ? 1800 : 1200, format: 'avif', quality: 60 }),
         ]);
         return {
           id,

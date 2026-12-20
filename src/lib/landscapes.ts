@@ -30,8 +30,8 @@ export async function loadLandscapes(): Promise<Landscape[]> {
         const m = (meta as Record<string, Meta>)[id];
         const src = mod.default;
         const [thumb, full] = await Promise.all([
-          getImage({ src, width: 900, format: 'webp', quality: 80 }),
-          getImage({ src, width: 2000, format: 'webp', quality: 82 }),
+          getImage({ src, width: 900, format: 'avif', quality: 55 }),
+          getImage({ src, width: 2000, format: 'avif', quality: 58 }),
         ]);
         return {
           id,
