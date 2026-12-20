@@ -1,6 +1,8 @@
 {
   "IMG_7799": {
     "alt": "Couple portrait among golden autumn leaves, one playfully covering the other’s eyes",
+    "source": "59244f6f9f4ef8",
+    "series": "Cave & creek",
     "date": "2025-10-11",
     "aperture": 1.4,
     "shutter": "1/1000",
@@ -9,6 +11,8 @@
   },
   "IMG_8004-2": {
     "alt": "Couple walking hand in hand down a path under bright yellow autumn trees",
+    "source": "682f3686b6df91",
+    "series": "Cave & creek",
     "date": "2025-10-12",
     "aperture": 1.8,
     "shutter": "1/1250",
@@ -17,6 +21,8 @@
   },
   "IMG_8504": {
     "alt": "Smiling couple sitting on a boulder beside a rushing mountain stream",
+    "source": "71332e54c45e54",
+    "series": "Canyon",
     "date": "2025-11-14",
     "aperture": 2,
     "shutter": "1/800",
@@ -25,6 +31,8 @@
   },
   "IMG_8545-2": {
     "alt": "Couple seen from behind, leaning together on a rock above a mountain stream",
+    "source": "7fbbb90659efdb",
+    "series": "Canyon",
     "date": "2025-11-14",
     "aperture": 2,
     "shutter": "1/800",
@@ -33,6 +41,8 @@
   },
   "IMG_8686-2": {
     "alt": "Group of twelve friends standing in a leaf-covered clearing at golden hour",
+    "source": "30c923e46b3dcf",
+    "series": "Sadie's",
     "date": "2025-11-15",
     "aperture": 1.8,
     "shutter": "1/800",
@@ -41,6 +51,8 @@
   },
   "IMG_8907": {
     "alt": "Two friends posing together in a forest clearing covered in fallen leaves",
+    "source": "83552fba261ad7",
+    "series": "Sadie's",
     "date": "2025-11-15",
     "aperture": 2,
     "shutter": "1/1600",
@@ -49,6 +61,8 @@
   },
   "IMG_8934": {
     "alt": "Two friends jumping mid-air in an autumn forest clearing",
+    "source": "d55b2bd88fcf86",
+    "series": "Sadie's",
     "date": "2025-11-15",
     "aperture": 1.8,
     "shutter": "1/2000",
@@ -163,6 +177,286 @@
     "aperture": 3.2,
     "shutter": "1/250",
     "iso": 1000,
+    "focal": 56
+  },
+  "halloween-saber-glow": {
+    "alt": "Two friends lit red from below by a glowing lightsaber at dusk",
+    "source": "91ed4730f99fd1",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2.2,
+    "shutter": "1/80",
+    "iso": 400,
+    "focal": 56
+  },
+  "halloween-silhouette": {
+    "alt": "Silhouette of someone sitting on a ridge under a dusky, cloud-streaked sky",
+    "source": "0024a5e20d964c",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 5,
+    "shutter": "1/1000",
+    "iso": 100,
+    "focal": 56
+  },
+  "halloween-golden": {
+    "alt": "Teen in a black hoodie looking off to the side in golden evening light on a dry hillside",
+    "source": "4748ac2468462b",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2.5,
+    "shutter": "1/640",
+    "iso": 100,
+    "focal": 56
+  },
+  "halloween-lake-look": {
+    "alt": "Teen in a black hoodie glancing back over his shoulder, the valley and lake behind him",
+    "source": "04e571436ee127",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 4.5,
+    "shutter": "1/400",
+    "iso": 100,
+    "focal": 56
+  },
+  "halloween-saber-duel": {
+    "alt": "Two friends crossing glowing orange and green lightsabers on a gravel lot at dusk, house lights behind",
+    "source": "f77fd0fb2436d2",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2.2,
+    "shutter": "1/125",
+    "iso": 4000,
+    "focal": 56
+  },
+  "halloween-overlook": {
+    "alt": "Teen seen from behind, sitting on a hilltop with a guitar slung on his back, looking over the city",
+    "source": "7bf646dcd533a2",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 3.2,
+    "shutter": "1/400",
+    "iso": 100,
+    "focal": 56
+  },
+  "halloween-flex": {
+    "alt": "Two friends stacked on a rocky hillside, one flexing on top, the other crouched with a green scarf",
+    "source": "59b0b2b57cb8ab",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2.8,
+    "shutter": "1/2500",
+    "iso": 320,
+    "focal": 56
+  },
+  "barn-smirk": {
+    "alt": "Close portrait of a curly-haired teen smirking at the camera, hand on the back of his neck",
+    "source": "66ea7ba2804a9c",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 1.8,
+    "shutter": "1/1600",
+    "iso": 500,
+    "focal": 56
+  },
+  "barn-laugh": {
+    "alt": "Teen in a teal checkered shirt sticking his tongue out, leaning on a weathered barn door",
+    "source": "6c6d8f6800a9e4",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 1.6,
+    "shutter": "1/2000",
+    "iso": 250,
+    "focal": 56
+  },
+  "halloween-pumpkin-head": {
+    "alt": "Someone holding a carved jack-o-lantern up in place of their head",
+    "source": "a4c8c54cdc1851",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2.2,
+    "shutter": "1/100",
+    "iso": 2000,
+    "focal": 56
+  },
+  "reeds-grass": {
+    "alt": "Teen resting his chin on his clasped hands, half hidden in tall green grass",
+    "source": "f5999d924a0234",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 1.6,
+    "shutter": "1/1600",
+    "iso": 100,
+    "focal": 56
+  },
+  "barn-goat": {
+    "alt": "Teen crouching beside a pen, reaching toward a brown goat through the fence",
+    "source": "81f9c6be752309",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 4,
+    "shutter": "1/2000",
+    "iso": 125,
+    "focal": 56
+  },
+  "canyon-hug": {
+    "alt": "Red-haired girl hugging her smiling partner from behind on a canyon trail",
+    "source": "6033e1f777d56d",
+    "series": "Canyon",
+    "date": "2025-11-14",
+    "aperture": 1.8,
+    "shutter": "1/1000",
+    "iso": 800,
+    "focal": 56
+  },
+  "canyon-dip": {
+    "alt": "Teen dipping his partner upside down on a canyon path, her red hair hanging and one leg kicked up",
+    "source": "0e841ae6f60ddb",
+    "series": "Canyon",
+    "date": "2025-11-14",
+    "aperture": 2,
+    "shutter": "1/800",
+    "iso": 2500,
+    "focal": 56
+  },
+  "orchard-close": {
+    "alt": "Close portrait of a smiling girl with long curly hair, soft green orchard behind her",
+    "source": "78858ab6ec904f",
+    "series": "Orchard",
+    "date": "2025-05-04",
+    "aperture": 1.8,
+    "shutter": "1/1600",
+    "iso": 125,
+    "focal": 56
+  },
+  "orchard-doorway": {
+    "alt": "Girl sitting on a brick step in front of an old wooden door, chin resting on her hand",
+    "source": "319e1a0b00512b",
+    "series": "Orchard",
+    "date": "2025-05-04",
+    "aperture": 1.8,
+    "shutter": "1/2000",
+    "iso": 160,
+    "focal": 56
+  },
+  "sadies-climb": {
+    "alt": "A group of friends climbing and posing in a cluster of bare trees on a leafy forest floor",
+    "source": "fc05651b76e3c4",
+    "series": "Sadie's",
+    "date": "2025-11-15",
+    "aperture": 2,
+    "shutter": "1/800",
+    "iso": 160,
+    "focal": 56
+  },
+  "orchard-teal-wall": {
+    "alt": "Girl in a dark blouse and jeans sitting on a teal-painted ledge below a barred window",
+    "source": "a4dbf80a331bf6",
+    "series": "Orchard",
+    "date": "2025-05-04",
+    "aperture": 3.2,
+    "shutter": "1/1600",
+    "iso": 160,
+    "focal": 56
+  },
+  "orchard-row": {
+    "alt": "Girl in a blue dress crouching in a grassy orchard row full of dandelions",
+    "source": "72c09fab509c2a",
+    "series": "Orchard",
+    "date": "2025-05-04",
+    "aperture": 2,
+    "shutter": "1/2500",
+    "iso": 125,
+    "focal": 56
+  },
+  "creek-tongue": {
+    "alt": "Couple by a sunlit creek, one sticking his tongue out while the other grins",
+    "source": "fd99eafc960b68",
+    "series": "Cave & creek",
+    "date": "2025-10-12",
+    "aperture": 1.8,
+    "shutter": "1/1250",
+    "iso": 800,
+    "focal": 56
+  },
+  "creek-dip": {
+    "alt": "Teen dipping his laughing partner backwards on a path through yellow trees",
+    "source": "e01e0dad78d9e7",
+    "series": "Cave & creek",
+    "date": "2025-10-12",
+    "aperture": 1.8,
+    "shutter": "1/800",
+    "iso": 640,
+    "focal": 56
+  },
+  "barn-mono": {
+    "alt": "Black and white portrait of a teen with both hands pushed through his curly hair",
+    "source": "ce626814ae3ae6",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 2.5,
+    "shutter": "1/1000",
+    "iso": 160,
+    "focal": 56
+  },
+  "creek-cheer": {
+    "alt": "Couple by a creek in autumn light, one hugging the other, who throws both arms up",
+    "source": "3dc79628550d7d",
+    "series": "Cave & creek",
+    "date": "2025-10-12",
+    "aperture": 1.8,
+    "shutter": "1/1000",
+    "iso": 500,
+    "focal": 56
+  },
+  "creek-stack": {
+    "alt": "Couple stacked by a hedge, her chin on his head while he squats and cups his face",
+    "source": "7d632d67a43dc8",
+    "series": "Cave & creek",
+    "date": "2025-10-12",
+    "aperture": 2,
+    "shutter": "1/2000",
+    "iso": 2000,
+    "focal": 56
+  },
+  "cave-mouth": {
+    "alt": "Couple sitting inside a small cave, its mouth framing them against golden leaves",
+    "source": "d7db9481352a11",
+    "series": "Cave & creek",
+    "date": "2025-10-12",
+    "aperture": 2,
+    "shutter": "1/200",
+    "iso": 160,
+    "focal": 22
+  },
+  "reeds-snack": {
+    "alt": "Teen in a black shirt tipping his head back to eat something, tall dry reeds around him",
+    "source": "efbac564d2c7cc",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 2,
+    "shutter": "1/1600",
+    "iso": 100,
+    "focal": 56
+  },
+  "orchard-chair": {
+    "alt": "Girl in a blue dress sitting on a wooden chair among orchard trees",
+    "source": "b7e99940275445",
+    "series": "Orchard",
+    "date": "2025-05-04",
+    "aperture": 2,
+    "shutter": "1/2000",
+    "iso": 125,
+    "focal": 56
+  },
+  "reeds-nap": {
+    "alt": "Teen lying flat in the grass beside toy Minecraft blocks and a pixel sword",
+    "source": "4b390ad52b4b21",
+    "series": "Barn & reeds",
+    "date": "2025-04-26",
+    "aperture": 2.8,
+    "shutter": "1/1250",
+    "iso": 200,
     "focal": 56
   }
 }
