@@ -20,8 +20,8 @@ const isHome = Astro.url.pathname === '/';
 // Backdrop for the Liquid glass theme. It sits in a CSS variable, so the
 // browser only downloads it when that theme is on.
 const [glassPhoto, glassPhotoSmall] = await Promise.all([
-  getImage({ src: seaFoam, width: 2000, format: 'webp', quality: 72 }),
-  getImage({ src: seaFoam, width: 900, format: 'webp', quality: 70 }),
+  getImage({ src: seaFoam, width: 2000, format: 'avif', quality: 50 }),
+  getImage({ src: seaFoam, width: 900, format: 'avif', quality: 50 }),
 ]);
 const glassVars = `--glass-photo: url(${glassPhoto.src}); --glass-photo-small: url(${glassPhotoSmall.src});`;
 ---
