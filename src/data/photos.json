@@ -54,5 +54,135 @@
     "shutter": "1/2000",
     "iso": 400,
     "focal": 56
+  },
+  "garage-tennis-ball": {
+    "alt": "Neon tennis ball resting on the edge of a shadowed concrete ledge",
+    "source": "0ab5b46ca0dbcc",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 4,
+    "shutter": "1/3200",
+    "iso": 100,
+    "focal": 56
+  },
+  "garage-sneakers": {
+    "alt": "Low shot of teal and white sneakers mid-step on a parking garage roof, snowy mountains behind",
+    "source": "58166fc16dc887",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 2.8,
+    "shutter": "1/2500",
+    "iso": 100,
+    "focal": 22
+  },
+  "garage-exit": {
+    "alt": "Someone in a plaid hoodie, seen from behind, looking up at a glowing green EXIT sign in a stairwell",
+    "source": "4742ae0fa9bd4a",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 3.2,
+    "shutter": "1/250",
+    "iso": 160,
+    "focal": 56
+  },
+  "halloween-storm-house": {
+    "alt": "Heavy clouds over a lone house and power lines on a hillside, the valley and lake far below",
+    "source": "146f8c9fdb615c",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 11,
+    "shutter": "1/1250",
+    "iso": 250,
+    "focal": 22
+  },
+  "halloween-lone-tree": {
+    "alt": "A single scrubby tree on a dirt path under a grey, overcast sky",
+    "source": "950e10edf1822d",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 3.5,
+    "shutter": "1/500",
+    "iso": 100,
+    "focal": 22
+  },
+  "halloween-guitar": {
+    "alt": "Close-up of hands strumming a black acoustic guitar, autumn trees blurred behind",
+    "source": "7b76d7a60f803f",
+    "series": "Halloween",
+    "date": "2024-10-31",
+    "aperture": 2,
+    "shutter": "1/800",
+    "iso": 100,
+    "focal": 56
+  },
+  "prom-corsages": {
+    "alt": "Four wrists stacked together showing off flower corsages against red floral dresses",
+    "source": "f5eee48ff62d32",
+    "series": "Prom",
+    "date": "2026-04-18",
+    "aperture": 1.8,
+    "shutter": "1/4000",
+    "iso": 100,
+    "focal": 56
+  },
+  "canyon-stream": {
+    "alt": "A couple seen from behind, sitting together on a rock beside a rushing mountain stream",
+    "source": "7b8aef691edb3f",
+    "series": "Canyon",
+    "date": "2025-11-14",
+    "aperture": 2,
+    "shutter": "1/800",
+    "iso": 1000,
+    "focal": 56
+  },
+  "garage-wink": {
+    "alt": "Young man in a plaid hoodie grinning and winking on a rooftop, clouds and snowy peaks behind",
+    "source": "d663e6d34667bb",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 4.5,
+    "shutter": "1/1600",
+    "iso": 100,
+    "focal": 56
+  },
+  "garage-stomp": {
+    "alt": "Worm’s-eye view of a teal sneaker stepping toward the lens, its owner in sunglasses holding a tennis racket against the sky",
+    "source": "86f1974f92cfa4",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 4.5,
+    "shutter": "1/1600",
+    "iso": 100,
+    "focal": 22
+  },
+  "garage-profile": {
+    "alt": "Tight profile of a freckled young man looking off to the side, a building blurred behind him",
+    "source": "ac782ba60bd25a",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 2.8,
+    "shutter": "1/2500",
+    "iso": 100,
+    "focal": 56
+  },
+  "garage-run": {
+    "alt": "Young man in plaid running away down a long parking garage lined with yellow-banded pillars",
+    "source": "002a0139ae4b04",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 1.6,
+    "shutter": "1/200",
+    "iso": 100,
+    "focal": 56
+  },
+  "garage-peek": {
+    "alt": "Young man peeking up through the gap in a stairwell railing with a surprised, open-mouthed look",
+    "source": "aa50ff1d7ff215",
+    "series": "The garage",
+    "date": "2025-03-22",
+    "aperture": 3.2,
+    "shutter": "1/250",
+    "iso": 1000,
+    "focal": 56
   }
 }
