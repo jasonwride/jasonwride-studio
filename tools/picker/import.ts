@@ -2,25 +2,22 @@
 // - Only photos from shoots marked "OK to feature" are imported.
 // - Copies are resized for the web and stripped of ALL metadata (incl. GPS).
 // - Camera settings + date are read from the original and saved to photos.json.
+// - Files get neutral names (photo-<id>.jpg). Shoot folders are usually named after
+//   the people in them, and both the file name and photos.json are public (repo + URLs).
+//   Rename a file and its photos.json key by hand if you want something descriptive;
+//   `source` (a hash of the original's path) keeps it from being imported again.
 // Non-destructive: it never deletes photos that are already in the site.
 
 import sharp from 'sharp';
 import exifr from 'exifr';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, basename, extname } from 'node:path';
+import { join } from 'node:path';
 import { ROOT, scanLibrary, loadState } from './library';
 
 const OUT_DIR = join(ROOT, 'src/assets/photos');
 const META_FILE = join(ROOT, 'src/data/photos.json');
 const MAX_EDGE = 2400; // Astro makes smaller versions from this at build time
-
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 function shutter(t?: number) {
   if (!t) return undefined;
@@ -46,10 +43,13 @@ let skipped = 0;
 for (const id of ready) {
   const photo = byId.get(id)!;
   const shoot = shoots.find((s) => s.key === photo.shoot)!;
-  const key = `${slug(shoot.name)}-${slug(basename(photo.path, extname(photo.path)))}`;
+  // photo.id is a hash of the original's path: stable across runs, says nothing about who's in it
+  const key = `photo-${photo.id.slice(0, 8)}`;
   const out = join(OUT_DIR, `${key}.jpg`);
 
-  if (existsSync(out)) {
+  // `source` remembers the original even after you rename the file, so it isn't imported twice
+  const already = Object.values(meta).some((m) => m.source === photo.id);
+  if (already || existsSync(out)) {
     skipped++;
     continue;
   }
@@ -68,7 +68,7 @@ for (const id of ready) {
   meta[key] = {
     ...(meta[key] ?? {}),
     alt: (meta[key]?.alt as string) ?? '',
-    shoot: shoot.name,
+    source: photo.id,
     date: localDate(exif?.DateTimeOriginal),
     aperture: exif?.FNumber,
     shutter: shutter(exif?.ExposureTime),
@@ -76,7 +76,7 @@ for (const id of ready) {
     focal: exif?.FocalLength ? Math.round(exif.FocalLength) : undefined,
   };
   added++;
-  console.log(`+ ${key}`);
+  console.log(`+ ${key}  ← ${shoot.name} / ${photo.name}`); // local console only
 }
 
 await writeFile(META_FILE, JSON.stringify(meta, null, 2) + '\n');
