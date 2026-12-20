@@ -1,9 +1,9 @@
 import { getImage } from 'astro:assets';
 import meta from '../data/photos.json';
 
-// Every gallery shot so far: Canon EOS M50 + Viltrox AF 56mm f/1.4 (from the RAW EXIF)
+// Gallery shots: Canon EOS M50, mostly the Viltrox 56mm, a few on the EF-M 22mm (from the EXIF)
 export const CAMERA = 'Canon EOS M50';
-export const LENS = 'Viltrox 56mm f/1.4';
+export const LENS = 'Viltrox 56mm f/1.4 & EF-M 22mm f/2';
 
 export interface Photo {
   id: string;
