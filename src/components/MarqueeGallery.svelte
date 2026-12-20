@@ -24,37 +24,199 @@
         opener?.focus();
         opener = null;
     }
+
+    // ---- Motion: the strip drifts on its own, and can be grabbed, dragged and flung.
+    // x is the track's offset in px, kept in (-setWidth, 0] so the doubled set loops seamlessly.
+    // v is its velocity in px/s; after a fling it eases back to the slow drift.
+    const DRIFT_SECONDS = 50; // one full lap of the set when left alone
+    const COAST = 0.75; // seconds for a fling to lose ~63% of its extra speed
+    const MAX_V = 9000;
+
+    let container;
+    let track;
+    let firstSet;
+    let x = 0;
+    let v = 0;
+    let setWidth = 0;
+    let hovering = $state(false);
+    let focusInside = $state(false);
+    let dragging = $state(false);
+    let reducedMotion = false;
+
+    let pointerId = null;
+    let startX = 0;
+    let startOffset = 0;
+    let moved = false;
+    let samples = []; // recent [time, clientX] while dragging, for fling speed
+
+    // Reduced motion: no drift, but dragging and flinging (which the visitor starts) still work
+    function drift() {
+        if (reducedMotion || hovering || focusInside || selected || !setWidth) return 0;
+        return -setWidth / DRIFT_SECONDS;
+    }
+
+    function wrap(n) {
+        if (!setWidth) return n;
+        n %= setWidth;
+        return n > 0 ? n - setWidth : n;
+    }
+
+    function render() {
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
+    }
+
+    // Lazy thumbnails can't keep up with a fling, so load them all once someone starts flinging
+    let loadedAll = false;
+    function loadAll() {
+        if (loadedAll) return;
+        loadedAll = true;
+        for (const img of track.querySelectorAll('img[loading="lazy"]')) img.loading = 'eager';
+    }
+
+    function onPointerDown(e) {
+        if (e.button !== 0 || pointerId !== null) return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startOffset = x;
+        moved = false;
+        samples = [[e.timeStamp, e.clientX]];
+        v = 0; // grabbing a moving strip stops it, like a hand on film
+    }
+
+    function onPointerMove(e) {
+        if (e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        if (!moved) {
+            if (Math.abs(dx) < 6) return; // still a click
+            moved = true;
+            dragging = true;
+            container.setPointerCapture(e.pointerId);
+            loadAll();
+        }
+        x = wrap(startOffset + dx);
+        samples.push([e.timeStamp, e.clientX]);
+        while (samples.length > 2 && e.timeStamp - samples[0][0] > 100) samples.shift();
+        render();
+    }
+
+    function onPointerUp(e) {
+        if (e.pointerId !== pointerId) return;
+        pointerId = null;
+        if (!moved) return;
+        const [t0, x0] = samples[0];
+        const dt = (e.timeStamp - t0) / 1000;
+        // A pause before letting go means "put it down here", not a fling
+        const still = e.timeStamp - samples[samples.length - 1][0] > 60;
+        v = still || dt <= 0 ? 0 : Math.max(-MAX_V, Math.min(MAX_V, (e.clientX - x0) / dt));
+        dragging = false;
+        // The click that ends a drag fires right after this; let later clicks (and Enter) through
+        setTimeout(() => (moved = false));
+    }
+
+    // A drag ends with a click on whatever frame is under the pointer; don't open it
+    function onClickCapture(e) {
+        if (moved) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+    }
+
+    // Trackpad swipes sideways (and shift+wheel) push the strip too
+    function onWheel(e) {
+        const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+        if (!dx) return;
+        e.preventDefault();
+        loadAll();
+        x = wrap(x - dx);
+        v = 0;
+        render();
+    }
+
+    $effect(() => {
+        const mq = matchMedia('(prefers-reduced-motion: reduce)');
+        const setMq = () => (reducedMotion = mq.matches);
+        setMq();
+        mq.addEventListener('change', setMq);
+
+        const ro = new ResizeObserver(() => {
+            setWidth = firstSet.offsetWidth;
+            x = wrap(x);
+            render();
+        });
+        ro.observe(firstSet);
+
+        // Non-passive so a sideways swipe doesn't also scroll the page or go "back"
+        container.addEventListener('wheel', onWheel, { passive: false });
+
+        let last = performance.now();
+        let raf = requestAnimationFrame(function frame(now) {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            if (pointerId === null || !moved) {
+                const target = drift();
+                v = target + (v - target) * Math.exp(-dt / COAST);
+                if (Math.abs(v) > 0.01) {
+                    x = wrap(x + v * dt);
+                    render();
+                }
+            }
+            raf = requestAnimationFrame(frame);
+        });
+
+        return () => {
+            cancelAnimationFrame(raf);
+            ro.disconnect();
+            mq.removeEventListener('change', setMq);
+            container.removeEventListener('wheel', onWheel);
+        };
+    });
 </script>
 
-<div class="marquee-container">
-    <div class="marquee-track" class:paused={selected}>
-        <!-- The track is rendered twice for a seamless loop; the duplicate is inert, so only the first copy is focusable or announced -->
-        {#each [0, 1] as copy}
-            <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
-                {#each images as img, i (img.id)}
-                    <li data-frame={i + 1}>
-                        <button
-                            class="img-btn"
-                            onclick={(e) => open(img, e)}
-                            aria-label="View larger: {img.alt}"
-                        >
-                            <img
-                                src={img.thumb}
-                                srcset={img.srcset}
-                                alt=""
-                                width={img.width}
-                                height={img.height}
-                                class="marquee-item"
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        </button>
-                    </li>
-                {/each}
-            </ul>
-        {/each}
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+    class="marquee-container"
+    class:dragging
+    bind:this={container}
+    onpointerdown={onPointerDown}
+    onpointermove={onPointerMove}
+    onpointerup={onPointerUp}
+    onpointercancel={onPointerUp}
+    onpointerenter={(e) => e.pointerType === 'mouse' && (hovering = true)}
+    onpointerleave={() => (hovering = false)}
+    onfocusin={(e) => (focusInside = e.target.matches(':focus-visible'))}
+    onfocusout={(e) => (focusInside = container.contains(e.relatedTarget))}
+    onclickcapture={onClickCapture}
+>
+    <div class="marquee-track" bind:this={track}>
+        <!-- The set is rendered twice for a seamless loop; the duplicate is inert, so only the first copy is focusable or announced -->
+        <ul class="marquee-set" bind:this={firstSet}>
+            {@render frames()}
+        </ul>
+        <ul class="marquee-set" aria-hidden="true" inert>
+            {@render frames()}
+        </ul>
     </div>
 </div>
+
+{#snippet frames()}
+    {#each images as img, i (img.id)}
+        <li data-frame={i + 1}>
+            <button class="img-btn" onclick={(e) => open(img, e)} aria-label="View larger: {img.alt}">
+                <img
+                    src={img.thumb}
+                    srcset={img.srcset}
+                    alt=""
+                    width={img.width}
+                    height={img.height}
+                    class="marquee-item"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                />
+            </button>
+        </li>
+    {/each}
+{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog class="lightbox" bind:this={dialog} aria-label={selected?.alt} onclick={close} onclose={onClose}>
@@ -78,19 +240,27 @@
         overflow: hidden;
         position: relative;
         background: var(--film-base, #1b1714);
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y; /* sideways swipes move the strip; vertical ones still scroll the page */
     }
 
+    /* Motion (drift, drag, fling) is driven from the script above */
     .marquee-track {
         display: flex;
         width: max-content;
-        animation: scroll 50s linear infinite;
+        will-change: transform;
     }
 
-    /* Pause while the visitor is looking at (or tabbing through) a photo */
-    .marquee-track:hover,
-    .marquee-track:focus-within,
-    .marquee-track.paused {
-        animation-play-state: paused;
+    .marquee-container.dragging,
+    .marquee-container.dragging .img-btn {
+        cursor: grabbing;
+    }
+
+    /* No circling a frame mid-drag */
+    .marquee-container.dragging .img-btn::after {
+        opacity: 0;
     }
 
     .marquee-set {
@@ -166,24 +336,6 @@
     @media (max-width: 600px) {
         .marquee-item {
             height: 220px;
-        }
-    }
-
-    @keyframes scroll {
-        from { transform: translateX(0); }
-        to { transform: translateX(-50%); }
-    }
-
-    /* Reduced motion: no auto-scroll, let people swipe/scroll the strip instead */
-    @media (prefers-reduced-motion: reduce) {
-        .marquee-container {
-            overflow-x: auto;
-        }
-        .marquee-track {
-            animation: none;
-        }
-        .marquee-set[aria-hidden='true'] {
-            display: none;
         }
     }
 
