@@ -103,7 +103,7 @@ const glassVars = `--glass-photo: url(${glassPhoto.src}); --glass-photo-small: u
     <nav class="navbar" aria-label="Main">
       <a href="/" class="logo">jasonwride<span class="dot">.studio</span></a>
       <div class="nav-links">
-        <a href={isHome ? '#shots' : '/#shots'} class="nav-item">Photos</a>
+        <a href="/photos" class="nav-item" aria-current={Astro.url.pathname.startsWith('/photos') ? 'page' : undefined}>Photos</a>
         <a href={isHome ? '#projects' : '/#projects'} class="nav-item">Projects</a>
         <a href="mailto:jason.wride@utah.edu" class="nav-item contact-pill">Say hi <span aria-hidden="true">&rarr;</span></a>
       </div>

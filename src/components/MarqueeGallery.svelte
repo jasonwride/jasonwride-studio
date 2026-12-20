@@ -1,29 +1,10 @@
 <script>
+    import Lightbox from './Lightbox.svelte';
+
     /** @type {{ images: { id: string, thumb: string, srcset: string, width: number, height: number, full: string, alt: string, date?: string, exif?: string }[] }} */
     let { images = [] } = $props();
 
-    let selected = $state(null);
-    let dialog;
-    let opener = null;
-
-    // A native <dialog> opened with showModal() renders in the browser's top layer,
-    // so no z-index/stacking context can cover it, and the page behind goes inert.
-    function open(img, e) {
-        opener = e.currentTarget;
-        selected = img;
-        dialog.showModal();
-    }
-
-    function close() {
-        dialog.close();
-    }
-
-    // Fires for the close button, backdrop clicks, and the native Escape key
-    function onClose() {
-        selected = null;
-        opener?.focus();
-        opener = null;
-    }
+    let selected = $state(null); // index of the photo open in the lightbox
 
     // ---- Motion: the strip drifts on its own, and can be grabbed, dragged and flung.
     // x is the track's offset in px, kept in (-setWidth, 0] so the doubled set loops seamlessly.
@@ -51,7 +32,7 @@
 
     // Reduced motion: no drift, but dragging and flinging (which the visitor starts) still work
     function drift() {
-        if (reducedMotion || hovering || focusInside || selected || !setWidth) return 0;
+        if (reducedMotion || hovering || focusInside || selected !== null || !setWidth) return 0;
         return -setWidth / DRIFT_SECONDS;
     }
 
@@ -201,7 +182,7 @@
 {#snippet frames()}
     {#each images as img, i (img.id)}
         <li data-frame={i + 1}>
-            <button class="img-btn" onclick={(e) => open(img, e)} aria-label="View larger: {img.alt}">
+            <button class="img-btn" onclick={() => (selected = i)} aria-label="View larger: {img.alt}">
                 <img
                     src={img.thumb}
                     srcset={img.srcset}
@@ -218,18 +199,7 @@
     {/each}
 {/snippet}
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog class="lightbox" bind:this={dialog} aria-label={selected?.alt} onclick={close} onclose={onClose}>
-    {#if selected}
-        <figure class="lightbox-print">
-            <img src={selected.full} alt={selected.alt} />
-            {#if selected.exif || selected.date}
-                <figcaption>{[selected.date, selected.exif].filter(Boolean).join(' · ')}</figcaption>
-            {/if}
-        </figure>
-    {/if}
-    <button class="lightbox-close" onclick={close} aria-label="Close" autofocus>✕</button>
-</dialog>
+<Lightbox photos={images} bind:index={selected} />
 
 <style>
     /* A strip of 35mm film: dark base, sprocket holes punched through to the
@@ -337,89 +307,5 @@
         .marquee-item {
             height: 220px;
         }
-    }
-
-    /* Lock page scroll while the lightbox is open */
-    :global(html:has(dialog.lightbox[open])) {
-        overflow: hidden;
-    }
-
-    .lightbox {
-        /* Reset UA dialog styles and fill the viewport */
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        max-height: none;
-        margin: 0;
-        padding: 0;
-        border: none;
-        background: transparent;
-        cursor: zoom-out;
-        overscroll-behavior: contain;
-    }
-
-    .lightbox[open] {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        animation: fadeIn 0.2s ease;
-    }
-
-    .lightbox::backdrop {
-        background: rgba(14, 12, 11, 0.94);
-    }
-
-    /* The enlargement is a print: white border, caption underneath */
-    .lightbox-print {
-        margin: 0;
-        padding: 14px 14px 0;
-        background: #f7f4ee;
-        max-width: 92vw;
-        max-height: 92vh;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .lightbox img {
-        display: block;
-        max-width: 100%;
-        max-height: calc(92vh - 60px);
-        object-fit: contain;
-    }
-
-    .lightbox-print figcaption {
-        padding: 10px 0 12px;
-        font: 0.75rem/1 var(--font-mono, monospace);
-        color: #3d3934;
-        letter-spacing: 0.03em;
-    }
-
-    .lightbox-print:not(:has(figcaption)) {
-        padding-bottom: 14px;
-    }
-
-    .lightbox-close {
-        position: absolute;
-        top: 1.25rem;
-        right: 1.25rem;
-        width: 44px;
-        height: 44px;
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        background: transparent;
-        color: #fff;
-        font: 1rem var(--font-mono, monospace);
-        cursor: pointer;
-    }
-
-    .lightbox-close:hover {
-        background: #fff;
-        color: #111;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
     }
 </style>
