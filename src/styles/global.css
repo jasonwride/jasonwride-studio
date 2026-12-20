@@ -412,6 +412,29 @@ footer {
   margin-bottom: 5.5rem;
 }
 
+.see-all {
+  width: min(1200px, calc(100% - 3rem));
+  margin: 1rem auto 0;
+  text-align: right;
+}
+
+.see-all a {
+  color: var(--text-base);
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-color);
+  text-decoration-thickness: 2px;
+}
+
+.see-all a:hover {
+  color: var(--accent-color);
+}
+
+.nav-item[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--accent-color);
+}
+
 .projects-section {
   margin-bottom: 6rem;
 }

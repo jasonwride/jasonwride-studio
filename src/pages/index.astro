@@ -1,5 +1,6 @@
 ---
 import { loadPhotos, CAMERA, LENS } from '../lib/photos';
+import { FEATURED } from '../data/rolls';
 import { loadPortrait } from '../lib/portrait';
 import Base from '../layouts/Base.astro';
 import MarqueeGallery from '../components/MarqueeGallery.svelte';
@@ -21,7 +22,10 @@ const ragShots = [
 ];
 
 const portrait = await loadPortrait();
-const photos = await loadPhotos();
+const allPhotos = await loadPhotos();
+// The strip shows a curated mix; the rest live on /photos
+const featured = FEATURED.map((id) => allPhotos.find((p) => p.id === id)).filter((p) => p !== undefined);
+const photos = featured.length ? featured : allPhotos;
 ---
 
 <Base
@@ -59,9 +63,12 @@ const photos = await loadPhotos();
   <section id="shots" class="gallery-section" aria-labelledby="shots-title">
     <div class="section-head">
       <h2 id="shots-title" class="section-title"><span class="section-num">01</span>Photos</h2>
-      <p class="section-note mono">{CAMERA} &middot; {LENS}<br /> Click a frame to enlarge</p>
+      <p class="section-note mono">
+        {CAMERA} &middot; {LENS}<br /> Drag or fling the strip &middot; click a frame to enlarge
+      </p>
     </div>
     <MarqueeGallery client:visible images={photos} />
+    <p class="see-all mono"><a href="/photos">See all {allPhotos.length} frames, by shoot &rarr;</a></p>
   </section>
 
   <section id="projects" class="projects-section" aria-labelledby="projects-title">

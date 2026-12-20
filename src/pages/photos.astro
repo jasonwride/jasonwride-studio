@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoRolls from '../components/PhotoRolls.svelte';
+import { loadPhotos, CAMERA, LENS, type Photo } from '../lib/photos';
+import { ROLLS } from '../data/rolls';
+
+const photos = await loadPhotos();
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const fmt = (d?: string) =>
+  d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Undated';
+
+// Group by series, in each roll's chosen order; anything unlisted goes last,
+// and photos with no series become one more roll so nothing goes missing.
+const bySeries = new Map<string, Photo[]>();
+for (const p of photos) {
+  const key = p.series ?? '';
+  bySeries.set(key, [...(bySeries.get(key) ?? []), p]);
+}
+
+const groups = [...bySeries].map(([series, list]) => {
+  const info = ROLLS.find((r) => r.series === series);
+  const rank = (p: Photo) => {
+    const i = info?.order.indexOf(p.id) ?? -1;
+    return i === -1 ? Infinity : i;
+  };
+  const sorted = [...list].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+  const first = sorted.map((p) => p.date).filter(Boolean).sort()[0];
+  return {
+    title: series || 'Loose frames',
+    note: info?.note ?? 'Frames that have not been filed with a shoot yet.',
+    first,
+    photos: sorted,
+  };
+});
+
+// Rolls are numbered in the order they were shot, and shown in ROLLS order
+// (unlisted ones last)
+const byDate = [...groups].sort((a, b) => (a.first ?? '9999').localeCompare(b.first ?? '9999'));
+const place = (title: string) => {
+  const i = ROLLS.findIndex((r) => r.series === title);
+  return i === -1 ? Infinity : i;
+};
+const rolls = groups
+  .map((g) => ({ n: byDate.indexOf(g) + 1, slug: slug(g.title), title: g.title, note: g.note, when: fmt(g.first), photos: g.photos }))
+  .sort((a, b) => place(a.title) - place(b.title) || a.n - b.n);
+---
+
+<Base
+  title="Photos | Jason Wride"
+  description={`Every shoot on one contact sheet: ${photos.length} frames across ${rolls.length} rolls, shot on a ${CAMERA}.`}
+>
+  <main class="photos-page">
+    <header class="photos-head">
+      <h1 class="photos-title">Contact sheets</h1>
+      <p class="photos-lede">
+        Every shoot I've put up so far, one roll each. Frames develop as you scroll; click one for the print.
+      </p>
+      <p class="mono photos-meta">
+        {photos.length} frames &middot; {rolls.length} rolls &middot; {CAMERA} &middot; {LENS}
+      </p>
+    </header>
+
+    <PhotoRolls client:load {rolls} />
+  </main>
+</Base>
+
+<style>
+  .photos-page {
+    width: min(1200px, calc(100% - 3rem));
+    margin: 0 auto;
+    padding: 3rem 0 2rem;
+  }
+
+  .photos-head {
+    margin-bottom: 2rem;
+  }
+
+  .photos-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 75;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+
+  .photos-lede {
+    max-width: 52ch;
+    margin: 1rem 0 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .photos-meta {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 600px) {
+    .photos-page {
+      width: calc(100% - 2rem);
+      padding-top: 2rem;
+    }
+  }
+</style>
