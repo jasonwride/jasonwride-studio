@@ -144,60 +144,31 @@
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
 
-        // Where the view is pointed comes from one of three places: the mouse, anywhere on
-        // the page (it looks toward the cursor); on touch screens, the portrait's spot on
-        // screen as you scroll past; and when nothing's moving, a slow idle sway.
-        const touch = window.matchMedia('(hover: none)').matches;
-        const IDLE_MS = 2500;
-        let lastInput = -Infinity;
-        let pointerX = 0, pointerY = 0;
-
-        function aim(now) {
-            const idle = now - lastInput > IDLE_MS;
-            // Fade the sway in once input stops, so it doesn't jump
-            const swayAmt = idle ? Math.min(1, (now - lastInput - IDLE_MS) / 1500) : 0;
-            const swayX = Math.sin(now / 2300) * 0.55;
-            const swayY = Math.sin(now / 3100 + 1.3) * 0.3;
-            let x = pointerX, y = pointerY;
-            if (touch) {
-                const rect = container.getBoundingClientRect();
-                const mid = rect.top + rect.height / 2;
-                y = Math.max(-1, Math.min(1, (window.innerHeight / 2 - mid) / (window.innerHeight / 2)));
-                x = 0;
-                return [swayX + x, y + swayY * 0.5];
-            }
-            return [x + (swayX - x) * swayAmt, y + (swayY - y) * swayAmt];
-        }
-
-        function tick(now) {
-            [targetX, targetY] = aim(now);
+        // Ease toward the pointer, and stop the loop once we've settled
+        function tick() {
             mouseX += (targetX - mouseX) * 0.07;
             mouseY += (targetY - mouseY) * 0.07;
             draw();
-            frame = visible ? requestAnimationFrame(tick) : 0;
+            const settled = Math.abs(targetX - mouseX) < 0.001 && Math.abs(targetY - mouseY) < 0.001;
+            frame = settled || !visible ? 0 : requestAnimationFrame(tick);
         }
 
         function wake() {
             if (!frame && visible && glReady) frame = requestAnimationFrame(tick);
         }
 
-        // Pointer position relative to the portrait's centre, scaled to the viewport so the
-        // whole screen is the range, not just the photo
+        // Only moves while the pointer is on the portrait
         function onPointerMove(e) {
-            if (e.pointerType === 'touch') return;
             const rect = container.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            pointerX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth / 2)));
-            pointerY = Math.max(-1, Math.min(1, -(e.clientY - cy) / (window.innerHeight / 2)));
-            lastInput = performance.now();
+            targetX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            targetY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
             wake();
         }
 
         function onPointerLeave() {
-            // Mouse left the window: ease back to centre, then the sway takes over
-            pointerX = 0;
-            pointerY = 0;
+            targetX = 0;
+            targetY = 0;
+            wake();
         }
 
         const io = new IntersectionObserver(([entry]) => {
@@ -217,20 +188,19 @@
                 ro.observe(container);
                 resize();
                 glReady = true;
-                wake();
             })
             .catch((err) => console.warn('DepthProfile: texture load failed', err));
 
-        window.addEventListener('pointermove', onPointerMove, { passive: true });
-        document.documentElement.addEventListener('pointerleave', onPointerLeave);
+        container.addEventListener('pointermove', onPointerMove);
+        container.addEventListener('pointerleave', onPointerLeave);
 
         return () => {
             disposed = true;
             cancelAnimationFrame(frame);
             io.disconnect();
             ro.disconnect();
-            window.removeEventListener('pointermove', onPointerMove);
-            document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+            container.removeEventListener('pointermove', onPointerMove);
+            container.removeEventListener('pointerleave', onPointerLeave);
         };
     });
 </script>
