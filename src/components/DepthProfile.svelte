@@ -3,7 +3,7 @@
 
     // strength: how far the nearest and farthest parts travel, as a share of the image.
     // focus: the depth (0 far … 1 near) that stays still.
-    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.062, focus = 0.3 } = $props();
+    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.038, focus = 0 } = $props();
 
     let canvas;
     let container;
@@ -24,9 +24,9 @@
     `;
 
     // Depth parallax on one continuous surface. Each screen pixel looks for the photo pixel
-    // that lands on it, refining the guess a few times. The depth map is deliberately smooth:
-    // as long as (steepest depth slope x strength) stays under 1 the photo can only bend, so
-    // it never tears or smears. A crisper map, or much more strength, brings the tears back.
+    // that lands on it, refining the guess a few times. The hand-painted
+    // map is softened just enough that the photo bends instead of tearing: past a strength of
+    // about 0.04 the steepest edges start to split.
     const FRAG = `
         precision highp float;
         uniform sampler2D u_image;
@@ -38,7 +38,7 @@
 
         void main() {
             // Less travel up and down: it foreshortens the face and runs out of headroom
-            vec2 dir = u_mouse * u_strength * vec2(1.0, 0.35);
+            vec2 dir = u_mouse * u_strength * vec2(1.0, 0.4);
             vec2 uv = vUv;
             for (int i = 0; i < 8; i++) {
                 uv = vUv + dir * (texture2D(u_depth, uv).r - u_focus);
