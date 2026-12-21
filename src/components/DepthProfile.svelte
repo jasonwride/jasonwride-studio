@@ -3,7 +3,7 @@
 
     // strength: how far the nearest and farthest parts travel, as a share of the image.
     // focus: the depth (0 far … 1 near) that stays still.
-    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.1, focus = 0.2 } = $props();
+    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.062, focus = 0.3 } = $props();
 
     let canvas;
     let container;
@@ -23,53 +23,29 @@
         }
     `;
 
-    // Ray-marched depth parallax. For each screen pixel, walk from the nearest depth to
-    // the farthest and take the first surface the ray meets, so the near parts (nose,
-    // collar, strap) cover what's behind them instead of smearing over it.
-    // u_focus is the depth that stays put: nearer moves with the pointer, farther against it.
+    // Depth parallax on one continuous surface. Each screen pixel looks for the photo pixel
+    // that lands on it, refining the guess a few times. The depth map is deliberately smooth:
+    // as long as (steepest depth slope x strength) stays under 1 the photo can only bend, so
+    // it never tears or smears. A crisper map, or much more strength, brings the tears back.
     const FRAG = `
-        precision mediump float;
+        precision highp float;
         uniform sampler2D u_image;
         uniform sampler2D u_depth;
         uniform vec2 u_mouse;
         uniform float u_strength;
         uniform float u_focus;
-        uniform vec2 u_texel;
         varying vec2 vUv;
 
-        const int STEPS = 28;
-
-        float depthAt(vec2 uv) { return texture2D(u_depth, uv).r; }
-
         void main() {
-            vec2 dir = u_mouse * u_strength;
-            float prevT = 1.0;
-            float prevDiff = -1.0;
+            // Less travel up and down: it foreshortens the face and runs out of headroom
+            vec2 dir = u_mouse * u_strength * vec2(1.0, 0.35);
             vec2 uv = vUv;
-            for (int i = 0; i <= STEPS; i++) {
-                float t = 1.0 - float(i) / float(STEPS);
-                vec2 p = vUv + dir * (t - u_focus);
-                float diff = depthAt(p) - t;
-                if (diff >= 0.0) {
-                    // Refine between this step and the last
-                    float w = diff / max(diff - prevDiff, 1e-4);
-                    float hit = mix(t, prevT, w);
-                    uv = vUv + dir * (hit - u_focus);
-                    break;
-                }
-                prevT = t;
-                prevDiff = diff;
+            for (int i = 0; i < 8; i++) {
+                uv = vUv + dir * (texture2D(u_depth, uv).r - u_focus);
             }
-
-            vec4 color = texture2D(u_image, uv);
-            if (color.a < 0.01) discard;
-
-            // A little light from the pointer's side, from the depth's slope, so the relief reads
-            float dx = depthAt(uv + vec2(u_texel.x * 3.0, 0.0)) - depthAt(uv - vec2(u_texel.x * 3.0, 0.0));
-            float dy = depthAt(uv - vec2(0.0, u_texel.y * 3.0)) - depthAt(uv + vec2(0.0, u_texel.y * 3.0));
-            float light = dot(vec2(dx, dy), u_mouse) * 2.2;
-            color.rgb *= 1.0 + clamp(light, -0.12, 0.12);
-            gl_FragColor = color;
+            // Use the displaced alpha too so the silhouette moves with the pixels
+            gl_FragColor = texture2D(u_image, uv);
+            if (gl_FragColor.a < 0.01) discard;
         }
     `;
 
@@ -125,7 +101,6 @@
         const uCorr = gl.getUniformLocation(program, 'u_corr');
         gl.uniform1f(gl.getUniformLocation(program, 'u_strength'), strength);
         gl.uniform1f(gl.getUniformLocation(program, 'u_focus'), focus);
-        const uTexel = gl.getUniformLocation(program, 'u_texel');
         gl.uniform1i(gl.getUniformLocation(program, 'u_image'), 0);
         gl.uniform1i(gl.getUniformLocation(program, 'u_depth'), 1);
 
@@ -164,7 +139,8 @@
         }
 
         function draw() {
-            gl.uniform2f(uMouse, mouseX, mouseY);
+            // Sampling to the left slides the face to the right, hence the flip: he turns toward the cursor
+            gl.uniform2f(uMouse, -mouseX, mouseY);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
 
@@ -238,7 +214,6 @@
                 imageAspect = img.width / img.height;
                 upload(img, 0);
                 upload(depth, 1);
-                gl.uniform2f(uTexel, 1 / depth.width, 1 / depth.height);
                 ro.observe(container);
                 resize();
                 glReady = true;
