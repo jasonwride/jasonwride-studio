@@ -3,7 +3,7 @@
 
     // strength: how far the nearest and farthest parts travel, as a share of the image.
     // focus: the depth (0 far … 1 near) that stays still.
-    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.038, focus = 0 } = $props();
+    let { src = '', depthSrc = '', alt = '', width, height, strength = 0.019, focus = 0 } = $props();
 
     let canvas;
     let container;
