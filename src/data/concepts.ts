@@ -3,7 +3,7 @@
 export interface ConceptInfo {
   id: string;
   label: string;
-  round: 1 | 2 | 3 | 4 | 5 | 6;
+  round: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   /** One line: what the site *is* in this concept */
   thesis: string;
 }
@@ -15,6 +15,7 @@ export const ROUNDS: Record<ConceptInfo['round'], { title: string; blurb: string
   4: { title: 'Round 4 — What the site is', blurb: 'Not a skin: five different answers to what jasonwride.studio should *do*.' },
   5: { title: 'Round 5 — Off the deep end', blurb: 'No brief, no restraint. The site as a toy, a machine, a game, an instrument.' },
   6: { title: 'Round 6 — GPU', blurb: 'Showing off. Fluids, terrain and point clouds, all rendered live on your graphics card.' },
+  7: { title: 'Round 7 — A whole world', blurb: 'A valley with weather, a sky and a goat. Bring a camera.' },
 };
 
 export const CONCEPTS: ConceptInfo[] = [
@@ -42,6 +43,7 @@ export const CONCEPTS: ConceptInfo[] = [
   { id: 'ink', label: 'Ink', round: 6, thesis: 'Every page is dye in water. Stir it; it settles back.' },
   { id: 'point-cloud', label: 'Point Cloud', round: 6, thesis: '160,000 points that keep rebuilding themselves into the site.' },
   { id: 'relief', label: 'Relief', round: 6, thesis: 'Every photo carved into a terrain model. Flood it, light it, walk around it.' },
+  { id: 'twelve-frames', label: 'Twelve Frames', round: 7, thesis: 'The portfolio is a place. You get a camera, last light and one roll of film.' },
 ];
 
 export type ConceptId = (typeof CONCEPTS)[number]['id'];
