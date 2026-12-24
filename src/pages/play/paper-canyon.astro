@@ -1,0 +1,40 @@
+---
+import PaperCanyon from '../../components/play/canyon/PaperCanyon.svelte';
+import { loadLandscapes } from '../../lib/landscapes';
+const title = 'Paper Canyon';
+const description = 'Fold one of my photos into a paper plane and throw it down a canyon.';
+const photos = (await loadLandscapes()).filter((l) => l.width > l.height).map(({ id, alt, place, thumb, full }) => ({ id, alt, place, thumb, full }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title} | jasonwride.studio</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#1d4f49" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <PaperCanyon client:only="svelte" {photos} />
+    <noscript>This game needs JavaScript.</noscript>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #1d4f49;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

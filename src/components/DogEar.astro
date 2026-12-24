@@ -1,0 +1,173 @@
+---
+// The page's bottom-left corner is turned up. Click it and the whole page folds itself
+// into a paper plane and flies off to /play/paper-canyon.
+// Needs a positioned <body>; the corner sits at the very end of it.
+---
+
+<a class="dog-ear" href="/play/paper-canyon" aria-label="A turned-up page corner. Play Paper Canyon">
+  <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+    <path class="mat" d="M0 0V64H64z"></path>
+    <path class="grid" d="M12 12V64M28 28V64M44 44V64M0 20H20M0 36H36M0 52H52"></path>
+    <path class="flap" d="M0 0H52Q64 0 64 12V64z"></path>
+    <path class="doodle" d="M29 27l25-13-9 25-5-9z M40 30l14-16"></path>
+  </svg>
+</a>
+
+<style>
+  .dog-ear {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 64px;
+    height: 64px;
+    z-index: 3;
+    transform-origin: 0 100%;
+    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  svg { display: block; }
+  .mat { fill: #2f6059; }
+  .grid { fill: none; stroke: #6f9a8c; stroke-width: 1; opacity: 0.6; }
+  .flap {
+    fill: color-mix(in srgb, var(--bg-base) 88%, var(--rule));
+    stroke: var(--rule);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .doodle { fill: none; stroke: var(--accent-color); stroke-width: 1.75; stroke-linejoin: round; }
+  .dog-ear:is(:hover, :focus-visible) { scale: 1.45; }
+  .dog-ear:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) { .dog-ear { transition: none; } }
+</style>
+
+<style is:global>
+  body { position: relative; }
+</style>
+
+<script>
+  type P = [number, number];
+  const ear = document.querySelector<HTMLAnchorElement>('.dog-ear');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let busy = false;
+
+  ear?.addEventListener('click', (e) => {
+    // leave new-tab clicks alone
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || calm.matches) return;
+    e.preventDefault();
+    if (!busy) foldPage(ear.href);
+  });
+
+  function foldPage(href: string) {
+    busy = true;
+    const root = document.documentElement;
+    const body = document.body;
+    const css = getComputedStyle(root);
+    const paper = css.getPropertyValue('--bg-base').trim() || '#f1ede2';
+    const ink = css.getPropertyValue('--rule').trim() || '#222';
+    const W = root.clientWidth, H = innerHeight;
+    const box = body.getBoundingClientRect();
+    const wide = W > H;
+    const half = (wide ? H : W) / 2;
+    // u runs from the nose back along the middle, v out to the side
+    const at = ([u, v]: P): P => (wide ? [W - u, H / 2 + v] : [W / 2 + v, u]);
+    const long = wide ? W : H;
+
+    // Flaps are drawn beside the page rather than in it, so the page's clip can't cut them
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2000;pointer-events:none`;
+    const g = canvas.getContext('2d')!;
+    root.append(canvas);
+    const before = { root: root.style.cssText, body: body.style.cssText };
+    root.style.transition = 'none';
+    root.style.background = 'repeating-linear-gradient(0deg,#6f9a8c66 0 1px,transparent 1px 126px),repeating-linear-gradient(90deg,#6f9a8c66 0 1px,transparent 1px 126px),#3b625a';
+    body.style.background = paper;
+    body.style.willChange = 'transform, clip-path';
+    body.style.transformOrigin = `${W / 2 - box.left}px ${H / 2 - box.top}px`;
+
+    const cut = (poly: P[], a: number, side: number): [P[], P[]] => {
+      // the crease leaves the nose at angle a from the middle line
+      const d = ([u, v]: P) => v * side * Math.cos(a) - u * Math.sin(a);
+      const stay: P[] = [], turn: P[] = [];
+      poly.forEach((p, i) => {
+        const q = poly[(i + 1) % poly.length], x = d(p), y = d(q);
+        if (x <= 0) stay.push(p);
+        if (x >= 0) turn.push(p);
+        if (x * y < 0) { const t = x / (x - y), m: P = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; stay.push(m); turn.push(m); }
+      });
+      const over = turn.map((p): P => { const k = 2 * d(p); return [p[0] + k * Math.sin(a), p[1] - k * side * Math.cos(a)]; });
+      return [stay, over];
+    };
+    const folds = (creases: [number, number][]) => {
+      let page: P[] = [[0, -half], [long, -half], [long, half], [0, half]];
+      let flaps: P[][] = [];
+      for (const [a, side] of creases) {
+        const next: P[][] = [], over: P[][] = [];
+        for (const f of flaps) { const [s, t] = cut(f, a, side); if (s.length > 2) next.push(s); if (t.length > 2) over.unshift(t); }
+        const [s, t] = cut(page, a, side);
+        page = s;
+        if (t.length > 2) over.push(t);
+        flaps = [...next, ...over];
+      }
+      return { page, flaps };
+    };
+    const paint = (creases: [number, number][]) => {
+      const { page, flaps } = folds(creases);
+      body.style.clipPath = `polygon(${page.map(at).map(([x, y]) => `${x - box.left}px ${y - box.top}px`).join(',')})`;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      const trace = (f: P[]) => { g.beginPath(); f.map(at).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+      for (const f of flaps) {
+        trace(f);
+        g.save(); g.shadowColor = '#0007'; g.shadowBlur = 26 * dpr; g.fillStyle = paper; g.fill(); g.restore();
+        g.fillStyle = ink; g.globalAlpha = 0.07; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+      }
+    };
+
+    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2);
+    const Q = Math.PI / 4;
+    const steps: [number, number, number][] = [[Math.PI / 2, Q, -1], [Math.PI / 2, Q, 1], [Q, Q / 2, -1], [Q, Q / 2, 1]];
+    const EACH = 0.36, FOLD = 0.5, FLY = 0.95;
+    let gone = false;
+    const leave = () => { if (gone) return; gone = true; clearTimeout(late); location.href = href; };
+    // a browser that's too busy to draw still gets you there
+    const late = setTimeout(leave, 4500);
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000;
+      const done = Math.min(4, t / EACH);
+      paint(steps.slice(0, Math.min(4, Math.floor(done) + 1)).map(([a, b, side], i) => [a + (b - a) * ease(Math.max(0, Math.min(1, done - i))), side]));
+      // fold it down the middle, then away
+      const k = ease(Math.max(0, Math.min(1, (t - 4 * EACH - 0.08) / FOLD)));
+      const f = Math.max(0, Math.min(1, (t - 4 * EACH - 0.08 - FOLD) / FLY));
+      if (k > 0) {
+        const s = 1 - k * 0.68 - f * 0.2;
+        const thin = 1 - k * 0.62;
+        // back a touch, then gone, up and to the right
+        const go = f * f * 1.9 - Math.sin(Math.min(1, f * 3) * Math.PI) * 0.07;
+        const x = go * W * 0.75, y = -go * H * 0.5 - Math.sin(f * Math.PI) * H * 0.06;
+        const turn = (wide ? 0 : 90 * k) - 24 * k - f * 16;
+        const m = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${wide ? `${s}, ${s * thin}` : `${s * thin}, ${s}`})`;
+        body.style.transform = canvas.style.transform = m;
+      }
+      if (f >= 1) return leave();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    // coming back with the Back button: somebody has flattened it out again
+    window.addEventListener('pageshow', (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      cancelAnimationFrame(raf);
+      canvas.remove();
+      root.style.cssText = before.root;
+      body.style.cssText = before.body;
+      busy = false;
+    }, { once: true });
+  }
+</script>

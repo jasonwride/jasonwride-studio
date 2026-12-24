@@ -7,6 +7,7 @@ import MarqueeGallery from '../components/MarqueeGallery.svelte';
 import DepthProfile from '../components/DepthProfile.svelte';
 import DraggableSkills from '../components/DraggableSkills.svelte';
 import HiddenGoat from '../components/HiddenGoat.astro';
+import DogEar from '../components/DogEar.astro';
 import { Image } from 'astro:assets';
 import ragOverview from '../assets/projects/imessage-rag/overview.png';
 import ragAsk from '../assets/projects/imessage-rag/ask.png';
@@ -185,6 +186,8 @@ const photos = featured.length ? featured : allPhotos;
       </article>
     </div>
   </section>
+
+  <DogEar />
 </Base>
 
 <script>
