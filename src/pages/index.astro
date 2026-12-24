@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import MarqueeGallery from '../components/MarqueeGallery.svelte';
 import DepthProfile from '../components/DepthProfile.svelte';
 import DraggableSkills from '../components/DraggableSkills.svelte';
+import HiddenGoat from '../components/HiddenGoat.astro';
 import { Image } from 'astro:assets';
 import ragOverview from '../assets/projects/imessage-rag/overview.png';
 import ragAsk from '../assets/projects/imessage-rag/ask.png';
@@ -61,7 +62,8 @@ const photos = featured.length ? featured : allPhotos;
   </main>
 
   <section id="shots" class="gallery-section" aria-labelledby="shots-title">
-    <div class="section-head">
+    <div class="section-head goat-hill">
+      <HiddenGoat />
       <h2 id="shots-title" class="section-title"><span class="section-num">01</span>Photos</h2>
       <p class="section-note mono">
         {CAMERA} &middot; {LENS}<br /> Drag or fling the strip &middot; click a frame to enlarge
@@ -254,3 +256,9 @@ const photos = featured.length ? featured : allPhotos;
     });
   }
 </script>
+
+<style>
+  .goat-hill {
+    position: relative;
+  }
+</style>
