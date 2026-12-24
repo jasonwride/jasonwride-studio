@@ -1,0 +1,43 @@
+---
+// The full stop after the name is a very small black hole. Click it and everything on
+// the page gets pulled in, nearest first, then you land in /play/darkest-room.
+// The script is in full-stop.ts, not here: a build would inline it inside the heading.
+---
+
+<a class="full-stop" href="/play/darkest-room" aria-label="A very small black hole. Enter The Darkest Room"><span class="dot">.</span><svg viewBox="0 0 100 100" aria-hidden="true"><g class="ring"><path class="back" d="M12 50A38 10 0 0 1 88 50"></path></g><circle cx="50" cy="50" r="15"></circle><g class="ring"><path class="front" d="M88 50A38 10 0 0 1 12 50"></path></g></svg></a>
+
+<style>
+  .full-stop {
+    display: inline-block;
+    position: relative;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* room for a thumb */
+  .full-stop::after { content: ''; position: absolute; inset: 35% -0.1em -0.2em; min-width: 44px; }
+  .dot { font-size: 0; }
+  svg {
+    display: inline-block;
+    width: 0.52em;
+    height: 0.52em;
+    vertical-align: -0.19em;
+    margin: 0 -0.16em 0 -0.105em;
+    overflow: visible;
+    transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  /* the rim keeps it visible on a black page */
+  circle { fill: #000; stroke: var(--text-base); stroke-width: 4; }
+  .ring { rotate: -20deg; transform-origin: 50px 50px; }
+  path { fill: none; stroke: var(--accent-color); stroke-width: 4.5; stroke-dasharray: 9 3; animation: round 1.6s linear infinite; }
+  .full-stop:is(:hover, :focus-visible) svg { scale: 1.45; }
+  .full-stop:is(:hover, :focus-visible) path { animation-duration: 0.45s; }
+  .full-stop:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+  @keyframes round { to { stroke-dashoffset: -12; } }
+  /* the letters beside it feel it first */
+  :global(.bouncy-word .bouncy-letter) { transform-origin: 50% 85%; }
+  :global(.bouncy-word:has(.full-stop:is(:hover, :focus-visible)) .bouncy-letter) { transition: rotate 0.35s, translate 0.35s, transform 0.25s; }
+  :global(.bouncy-word:has(.full-stop:is(:hover, :focus-visible)) .bouncy-letter:nth-last-child(2)) { rotate: 13deg; translate: 0.05em 0; }
+  :global(.bouncy-word:has(.full-stop:is(:hover, :focus-visible)) .bouncy-letter:nth-last-child(3)) { rotate: 7deg; translate: 0.03em 0; }
+  :global(.bouncy-word:has(.full-stop:is(:hover, :focus-visible)) .bouncy-letter:nth-last-child(4)) { rotate: 3deg; translate: 0.015em 0; }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } path { animation: none; } }
+</style>

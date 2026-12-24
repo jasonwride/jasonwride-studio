@@ -1,0 +1,44 @@
+---
+import DarkestRoom from '../../components/play/hole/DarkestRoom.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+const title = 'The Darkest Room';
+const description = 'A black hole with my photos in orbit. The light bends the way it really would.';
+// one landscape for every two from the gallery, wide frames only, since film runs sideways
+const shots = (await loadPhotos(400)).filter((p) => !p.portrait).map((p) => ({ src: p.thumb, alt: p.alt }));
+const land = (await loadLandscapes()).filter((l) => l.width > l.height).map((l) => ({ src: l.thumb, alt: l.alt }));
+const photos = shots.flatMap((s, i) => (i % 2 && land[(i - 1) / 2] ? [s, land[(i - 1) / 2]] : [s])).slice(0, 36);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title} | jasonwride.studio</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <DarkestRoom client:only="svelte" {photos} />
+    <noscript>This needs JavaScript.</noscript>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

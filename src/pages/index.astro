@@ -7,6 +7,7 @@ import MarqueeGallery from '../components/MarqueeGallery.svelte';
 import DepthProfile from '../components/DepthProfile.svelte';
 import DraggableSkills from '../components/DraggableSkills.svelte';
 import HiddenGoat from '../components/HiddenGoat.astro';
+import FullStop from '../components/FullStop.astro';
 import DogEar from '../components/DogEar.astro';
 import { Image } from 'astro:assets';
 import ragOverview from '../assets/projects/imessage-rag/overview.png';
@@ -38,7 +39,7 @@ const photos = featured.length ? featured : allPhotos;
 
   <main class="hero-container">
     <div class="hero-content">
-      <h1 class="bouncy-name">Hi, I'm Jason Wride.</h1>
+      <h1 class="bouncy-name">Hi, I'm Jason Wride<FullStop /></h1>
 
       <p class="subtitle">IS student at the University of Utah. I also take photos and build things.</p>
       <p class="intro-text">
@@ -206,31 +207,41 @@ const photos = featured.length ? featured : allPhotos;
 </script>
 
 <script>
+  import '../components/full-stop';
+
   // Bouncy name: split the heading into letters that wave in, then hop on hover
   const nameEl = document.querySelector<HTMLElement>('.bouncy-name');
 
   if (nameEl) {
     const text = nameEl.textContent ?? '';
-    nameEl.setAttribute('aria-label', text); // the letter spans below are aria-hidden
+    const stop = nameEl.querySelector<HTMLElement>('.full-stop'); // stays a link when the rest is split up
     nameEl.textContent = '';
+    const spoken = document.createElement('span'); // the letters are aria-hidden
+    spoken.className = 'spoken';
+    spoken.textContent = text;
+    nameEl.append(spoken);
 
     // Letters are grouped per word so lines only break between words
     let i = 0;
     text.split(' ').forEach((word, w, words) => {
       const wordEl = document.createElement('span');
       wordEl.className = 'bouncy-word';
-      wordEl.setAttribute('aria-hidden', 'true');
+      if (w < words.length - 1) wordEl.setAttribute('aria-hidden', 'true');
 
       for (const letter of word) {
-        const span = document.createElement('span');
-        span.textContent = letter;
-        span.className = 'bouncy-letter';
+        const isStop = !!stop && letter === '.';
+        const span = isStop ? stop : document.createElement('span');
+        if (!isStop) {
+          span.textContent = letter;
+          span.setAttribute('aria-hidden', 'true');
+        }
+        span.classList.add('bouncy-letter');
         span.style.animationDelay = `${i++ * 0.05}s`;
 
         let isRising = false;
 
         span.addEventListener('mouseenter', () => {
-          if (!span.classList.contains('loaded')) return;
+          if (isStop || !span.classList.contains('loaded')) return;
           span.classList.add('up');
           isRising = true;
           setTimeout(() => {
@@ -243,7 +254,8 @@ const photos = featured.length ? featured : allPhotos;
           if (!isRising) span.classList.remove('up');
         });
 
-        span.addEventListener('animationend', () => {
+        span.addEventListener('animationend', (e) => {
+          if (e.target !== span) return;
           span.classList.add('loaded');
           span.style.animationDelay = '0s';
         });
@@ -261,6 +273,14 @@ const photos = featured.length ? featured : allPhotos;
 </script>
 
 <style>
+  .bouncy-name :global(.spoken) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .goat-hill {
     position: relative;
   }
