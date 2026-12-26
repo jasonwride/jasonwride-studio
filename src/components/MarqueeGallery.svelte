@@ -1,8 +1,12 @@
 <script>
     import Lightbox from './Lightbox.svelte';
+    import HalfFrame from './HalfFrame.svelte';
 
-    /** @type {{ images: { id: string, thumb: string, srcset: string, width: number, height: number, full: string, alt: string, date?: string, exif?: string }[] }} */
-    let { images = [] } = $props();
+    /** @type {{ images: { id: string, thumb: string, srcset: string, width: number, height: number, full: string, alt: string, date?: string, exif?: string }[], lake?: import('../lib/lake').Lake }} */
+    let { images = [], lake } = $props();
+
+    const HALF_AFTER = 12; // the unexposed half-frame comes after this one
+    let held = false; // someone is walking into it
 
     let selected = $state(null); // index of the photo open in the lightbox
 
@@ -133,7 +137,7 @@
         let raf = requestAnimationFrame(function frame(now) {
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
-            if (pointerId === null || !moved) {
+            if (!held && (pointerId === null || !moved)) {
                 const target = drift();
                 v = target + (v - target) * Math.exp(-dt / COAST);
                 if (Math.abs(v) > 0.01) {
@@ -196,6 +200,9 @@
                 />
             </button>
         </li>
+        {#if lake && i + 1 === HALF_AFTER}
+            <li class="half-frame"><HalfFrame {lake} onhold={(on) => (held = on)} /></li>
+        {/if}
     {/each}
 {/snippet}
 
@@ -261,6 +268,10 @@
         letter-spacing: 0.08em;
         color: var(--edge-print, #e8a33d);
         pointer-events: none;
+    }
+
+    .marquee-set .half-frame::after {
+        content: '12  \25B8  1/2';
     }
 
     .img-btn {

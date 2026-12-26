@@ -1,0 +1,57 @@
+---
+import TwelveFrames from '../../components/concepts/TwelveFrames.svelte';
+import { loadPhotos } from '../../lib/photos';
+import { loadLandscapes } from '../../lib/landscapes';
+import { loadLake } from '../../lib/lake';
+import { BIO, EMAIL, PROJECTS } from '../../data/about';
+import tree from '../../data/tree.json';
+import traits from '../../data/traits.json';
+
+const title = 'Twelve Frames';
+const description = 'My portfolio is somewhere around a mountain lake. You get a camera and one roll of film.';
+// The drive-in alternates landscapes with wide frames from the gallery
+const wide = (await loadPhotos(600)).filter((p) => !p.portrait).map((p) => p.thumb);
+const land = (await loadLandscapes()).filter((l) => l.width > l.height).map((l) => l.thumb);
+const reel = land.flatMap((l, i) => (wide[i] ? [l, wide[i]] : [l])).slice(0, 14);
+const lake = await loadLake();
+const traitList = Object.entries(traits).map(([id, t]) => ({ id, title: t.title }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title} | jasonwride.studio</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0c0b0a" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <TwelveFrames client:only="svelte" {reel} {tree} traits={traitList} projects={PROJECTS} bio={BIO} email={EMAIL} {lake} leave />
+    <noscript>This needs JavaScript.</noscript>
+  </body>
+</html>
+
+<style is:global>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  img { display: block; max-width: 100%; }
+  html,
+  body {
+    background: #0c0b0a;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
